@@ -21,6 +21,12 @@ open-source codebase.
 *Screenshots are from Sydia running on iOS 18.6 with the built-in Chariz,
 Havoc, ElleKit and Procursus sources.*
 
+**Changes, end to end.** Publishing a new package version to a local
+`sydia-server` and refreshing in Sydia produces a real update entry in the
+Changes feed:
+
+<img src="docs/screenshots/06-changes.png" alt="Changes feed showing 1.0.1 to 1.0.2 update" width="280">
+
 ## Highlights
 
 - **Real repositories, no mocks.** Chariz, Havoc, ElleKit and Procursus work out
