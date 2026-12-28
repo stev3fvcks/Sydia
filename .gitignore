@@ -1,0 +1,20 @@
+# Xcode / XcodeGen
+Sydia.xcodeproj/
+*.xcuserstate
+xcuserdata/
+DerivedData/
+build/
+*.ipa
+*.dSYM.zip
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Packages/*/.build/
+Packages/*/.swiftpm/
+
+# macOS
+.DS_Store
+
+# Local tooling
+docs/screenshots/*.tmp

@@ -1,0 +1,16 @@
+Origin: Example Repo
+Label: Example
+Suite: stable
+Version: 1.0
+Codename: example
+Architectures: iphoneos-arm iphoneos-arm64
+Components: main
+Description: Example repository for Sydia tests
+Date: Mon, 28 Dec 2026 18:11:19 +0000
+Valid-Until: Tue, 05 Jan 2027 18:11:19 +0000
+MD5Sum:
+ 0cc175b9c0f1b6a831c399e269772661 12 Packages.gz
+ 2aae6c35c94fcfb415dbe95f408b9ce9 44 main/binary-iphoneos-arm64/Packages
+SHA256:
+ b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9 11 main/binary-iphoneos-arm64/Packages.gz
+ a948904f2f0f479b8f8197694b30184b0d2ed1c1cd2a1ec0fb85d299a192a447 12 main/binary-iphoneos-arm64/Packages.gz

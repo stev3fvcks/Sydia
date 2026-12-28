@@ -1,0 +1,11 @@
+Types: deb
+URIs: https://repo.example.com/
+Suites: stable
+Components: main non-free
+Enabled: yes
+Architectures: iphoneos-arm64
+X-Repolib-Name: Example Repo
+
+Types: deb
+URIs: https://flat.example.com/
+Suites: ./

@@ -1,0 +1,55 @@
+name: Bug report
+description: Report something that is broken in Sydia.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not include secrets, admin tokens or private repository URLs.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Sources
+        2. Add repository ...
+        3. See error ...
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and iOS version
+      placeholder: iPhone 15 Pro, iOS 18.6 (or Simulator)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Sydia version / commit
+      placeholder: 0.1.0 (1) or commit hash
+    validations:
+      required: true
+  - type: dropdown
+    id: backend
+    attributes:
+      label: Installation backend
+      options:
+        - Simulation
+        - dpkg (experimental)
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Attach screenshots or Console output if available.
+    validations:
+      required: false

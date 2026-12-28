@@ -1,0 +1,42 @@
+# Security Policy
+
+Sydia is a package manager for jailbroken iOS devices. It downloads repository
+indexes, resolves dependency plans and hands `.deb` archives to an installer
+backend. We take the security of that pipeline seriously.
+
+## Supported versions
+
+Only the latest commit on `main` receives security fixes until 1.0 is
+released.
+
+## Reporting a vulnerability
+
+Please **do not open a public issue** for security problems. Use GitHub's
+private vulnerability reporting on this repository (**Security → Report a
+vulnerability**) or contact `@stev3fvcks` directly. Include reproduction steps,
+affected versions and the impact you believe the issue has. We aim to
+acknowledge reports within 72 hours.
+
+## Security model and current guarantees
+
+| Area | Guarantee |
+| --- | --- |
+| Transport | Remote repositories must use HTTPS. Plain HTTP is accepted only for loopback hosts (`localhost`, `127.0.0.1`, `::1`) so local development against `sydia-server` works. App Transport Security only relaxes local networking. |
+| Index integrity | When a repository publishes `Release` / `InRelease`, Sydia verifies the downloaded index file's size and the strongest checksum it lists (SHA-256, otherwise SHA-1, otherwise MD5) before parsing. A mismatch rejects the refresh. |
+| Signature verification | **Not yet implemented.** `InRelease` armor is unwrapped and its `Release` payload is used, but the OpenPGP signature is not cryptographically verified. Index integrity currently relies on HTTPS plus `Release` checksums. See the roadmap. |
+| Parsing | All repository data is treated as untrusted input. Parsers are pure Swift value transformers with no dynamic code execution, no HTML rendering of package metadata and bounded work. Depictions open in `SFSafariViewController`; no remote content is rendered inside SwiftUI. |
+| Install boundary | Planning is pure and cannot modify the device. Nothing executes until the user reviews the Queue tab and presses Confirm. Removing an `Essential` package or a package another installed package depends on is rejected; conflicts are reported, never silently resolved by removing packages. |
+| Installer backend | Stock iOS and the Simulator use `SimulatedInstaller`, which only updates Sydia's own installed registry. The experimental `SystemInstaller` downloads archives, verifies SHA-256/1/MD5 before invoking `dpkg`, and is only selected when a `dpkg` executable is found on the device. |
+| Deep links | `sydia://` links can navigate and pre-fill the queue or search, but never install, remove or refresh without explicit user action. Only `http(s)` depiction/homepage URLs are opened. |
+| Data at rest | Application Support stores repository sources, the simulated installed registry, the Changes feed and cached indexes. No credentials or tokens are stored by the app. |
+
+## Out of scope / known limitations
+
+- A jailbroken device's `dpkg` and package maintainer scripts run with the
+  privileges of the installer helper. Sydia does not sandbox maintainer
+  scripts; only install packages from repositories you trust.
+- Package icons and depictions are fetched from third-party origins over the
+  network. Sydia sends no cookies or app data with those requests.
+- Checksum verification protects against corrupted or truncated indexes, not
+  against a malicious repository operator. Use signed repositories (once
+  supported) or a server you control.

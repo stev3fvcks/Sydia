@@ -1,0 +1,86 @@
+Package: com.example.alpha
+Name: Alpha
+Version: 1.2.0-1
+Architecture: iphoneos-arm64
+Priority: optional
+Section: Tweaks
+Maintainer: Example Maintainer <alpha@example.com>
+Author: Example Author <author@example.com>
+Installed-Size: 2048
+Depends: com.example.beta (>= 2.0)
+Pre-Depends: com.example.core
+Conflicts: com.example.legacy
+Replaces: com.example.legacy
+Provides: com.example.virtual-alpha (= 1.0)
+Tag: purpose::extension, role::enduser
+Homepage: https://example.com/alpha
+Depiction: https://example.com/depiction/alpha
+Icon: https://example.com/icon/alpha.png
+Filename: pool/alpha_1.2.0-1_iphoneos-arm64.deb
+Size: 512000
+MD5sum: 0123456789abcdef0123456789abcdef
+SHA1: 0123456789abcdef0123456789abcdef01234567
+SHA256: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+Description: The Alpha tweak
+ A longer description for the Alpha tweak.
+ .
+ It has a second paragraph.
+
+Package: com.example.beta
+Name: Beta
+Version: 2.1
+Architecture: iphoneos-arm64
+Priority: optional
+Section: Tweaks
+Maintainer: Example Maintainer <beta@example.com>
+Installed-Size: 1024
+Depends: com.example.gamma
+Filename: pool/beta_2.1_iphoneos-arm64.deb
+Size: 256000
+SHA256: fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210
+Description: The Beta tweak
+
+Package: com.example.gamma
+Name: Gamma
+Version: 0.5~beta1
+Architecture: iphoneos-arm64
+Section: Libraries
+Maintainer: Example Maintainer <gamma@example.com>
+Installed-Size: 512
+Filename: pool/gamma_0.5~beta1_iphoneos-arm64.deb
+Size: 128000
+Description: The Gamma library
+
+Package: com.example.core
+Name: Core
+Version: 3.1-2
+Architecture: iphoneos-arm64
+Essential: yes
+Section: System
+Maintainer: Example Maintainer <core@example.com>
+Installed-Size: 4096
+Filename: pool/core_3.1-2_iphoneos-arm64.deb
+Size: 1024000
+Description: Core system package
+
+Package: com.example.legacy
+Name: Legacy
+Version: 1.0
+Architecture: iphoneos-arm64
+Section: Tweaks
+Maintainer: Example Maintainer <legacy@example.com>
+Installed-Size: 256
+Filename: pool/legacy_1.0_iphoneos-arm64.deb
+Size: 64000
+Description: Legacy tweak
+
+Package: com.example.armonly
+Name: Arm Only
+Version: 9.9
+Architecture: iphoneos-arm
+Section: Tweaks
+Maintainer: Example Maintainer <arm@example.com>
+Installed-Size: 256
+Filename: pool/armonly_9.9_iphoneos-arm.deb
+Size: 64000
+Description: Legacy architecture package

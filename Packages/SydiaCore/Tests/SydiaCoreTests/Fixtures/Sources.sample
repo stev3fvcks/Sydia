@@ -1,0 +1,5 @@
+# Example APT sources in one-line format
+deb https://repo.chariz.com/ ./
+deb [arch=iphoneos-arm64 trusted=yes] https://apt.procurs.us/ 3000 main
+deb-src https://example.com/ stable main
+deb [signed-by=/usr/share/keyrings/example.gpg] https://example.org/debian bookworm main contrib
