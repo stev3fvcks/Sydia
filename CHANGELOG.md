@@ -6,6 +6,13 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Ecosystem
+
+- Documented the paid-package store, in-house push service and
+  [sydia-sdk](https://github.com/stev3fvcks/sydia-sdk) (Objective-C + Swift in-app
+  purchase / push client) added in `sydia-server` 0.3.0; app store/push UI and
+  the legacy-iOS app port are tracked in `docs/ROADMAP.md`.
+
 ### Added
 
 - `sydia://source?url=…&suite=…&components=…&label=…` deep links (aliases

@@ -75,6 +75,7 @@ real update entry in the Changes feed:
 | Dependency + conflict planning, Queue | Yes | Yes |
 | Install / remove / upgrade | Simulation (Sydia's own registry only) | Experimental via `dpkg` backend |
 | OpenPGP signature verification | Not yet — integrity via HTTPS + `Release` checksums | Same |
+| Store purchases, licensed downloads and push (via [sydia-sdk](https://github.com/stev3fvcks/sydia-sdk) / server API) | Server + SDK ready; Sydia app store UI is on the roadmap | Same |
 
 Read [SECURITY.md](SECURITY.md) for the full trust model. Sydia never renders
 repository HTML inside the app; depictions and homepages open in
@@ -175,7 +176,8 @@ is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Planned work is tracked in
 | --- | --- |
 | [Sydia](https://github.com/stev3fvcks/Sydia) | This app and `SydiaCore` (SwiftUI, Swift 6) |
 | sydia.dev *(private source)* | Landing page served on Cloudflare Workers at <https://sydia.dev> |
-| [sydia-server](https://github.com/stev3fvcks/sydia-server) | Secure Rust APT repository server; official instance at <https://repo.sydia.dev/> (served at the host root with `root_repo = "main"`), GPG-signed, with its own repository website and `sydia://` deep links |
+| [sydia-server](https://github.com/stev3fvcks/sydia-server) | Rust APT repository server; official instance at <https://repo.sydia.dev/> (served at the host root with `root_repo = "main"`), GPG-signed, with its own repository website, `sydia://` deep links, a paid-package store (server-side prices, HMAC payment webhooks, Ed25519 receipts, entitlement-gated downloads), an in-house push service and plugin webhooks |
+| [sydia-sdk](https://github.com/stev3fvcks/sydia-sdk) | Client SDK for the store and push service: Objective-C core (iOS 12+) + Swift overlay with Ed25519 receipt verification, for apps and tweaks that sell in-app purchases or receive push |
 | [sydia-server-mcp](https://github.com/stev3fvcks/sydia-server-mcp) | MCP stdio server that lets AI agents operate `sydia-server` |
 | [sydia-package-mcp](https://github.com/stev3fvcks/sydia-package-mcp) | MCP stdio server for validating, creating, building and inspecting `.deb` packages |
 | [sydia-package-template](https://github.com/stev3fvcks/sydia-package-template) | GitHub template repo for building and releasing Cydia-style packages |

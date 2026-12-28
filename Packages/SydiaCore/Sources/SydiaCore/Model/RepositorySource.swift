@@ -121,7 +121,7 @@ public struct RepositorySource: Sendable, Hashable, Codable, Identifiable {
         if normalized.contains("Types:") || normalized.contains("URIs:") || normalized.contains("Suites:") {
             return parseDeb822(normalized)
         }
-        return normalized.split(separator: "\n").flatMap { parseLine(String($0)) }
+        return normalized.split(separator: "\n").compactMap { parseLine(String($0)) }
     }
 
     /// Parses a single `deb [options] uri suite [components...]` line.

@@ -30,6 +30,22 @@ acknowledge reports within 72 hours.
 | Deep links | `sydia://` links can navigate, pre-fill the queue or search, and propose a repository (`sydia://source`), but never install, remove, add a source or refresh without explicit user action: queue entries wait for Confirm and source links open a confirmation sheet. Repository URLs must be HTTPS (loopback HTTP only) with validated suite/component identifiers. Only `http(s)` depiction/homepage URLs are opened. |
 | Data at rest | Application Support stores repository sources, the simulated installed registry, the Changes feed and cached indexes. No credentials or tokens are stored by the app. |
 
+## Paid packages and push
+
+The Sydia app itself does not yet sell packages; the store and push services
+live in `sydia-server` and `sydia-sdk`:
+
+- Prices are set server-side only; paid archives are excluded from public
+  indexes and pool routes and download only with an entitlement-bearing account
+  token.
+- Payment webhooks are HMAC-SHA256 authenticated with exact amount checks;
+  receipts are Ed25519-signed and verifiable offline with the server's public
+  key.
+- Account and device tokens are bearer secrets stored hashed on the server;
+  the SDK leaves persistence to the host app (Keychain recommended).
+- Push uses outbound long-polling over HTTPS (no inbound device connections,
+  no APNs).
+
 ## Out of scope / known limitations
 
 - A jailbroken device's `dpkg` and package maintainer scripts run with the
