@@ -13,6 +13,7 @@ struct SourcesView: View {
     }
 
     var body: some View {
+        @Bindable var store = store
         SydiaScreen(onRefresh: { await store.refreshAll() }) {
             SydiaRootHeader(title: "Sources", subtitle: subtitle) {
                 HStack(spacing: 8) {
@@ -78,6 +79,11 @@ struct SourcesView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 4)
                 .padding(.top, 2)
+        }
+        .sheet(item: $store.pendingSourceAddition, onDismiss: {
+            store.cancelPendingSourceAddition()
+        }) { source in
+            AddSourceConfirmView(source: source)
         }
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showingAdd) {

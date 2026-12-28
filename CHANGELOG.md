@@ -6,6 +6,23 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `sydia://source?url=…&suite=…&components=…&label=…` deep links (aliases
+  `add-source`, `repo`): Sydia opens a **Confirm Source** sheet showing the
+  parsed repository and only adds/refreshes it after an explicit tap. URLs must
+  be HTTPS (loopback HTTP only) and suite/component identifiers are validated.
+  `sydia://package` and `sydia://queue` links are emitted by the repository
+  website (`repo.sydia.dev`) and landing page (`sydia.dev`).
+- Deep-link documentation, including the `sydia://source` row and the official
+  signed repository at `https://repo.sydia.dev/` (no `/main/` path segment).
+
+### Changed
+
+- Official repository moved to the host root: `https://repo.sydia.dev/`
+  (keyring at `/sydia-archive-keyring.gpg`), GPG-signed; screenshots refreshed
+  with the root source.
+
 ## [0.2.0] - 2026-12-29
 
 ### Changed

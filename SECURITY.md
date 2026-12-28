@@ -21,13 +21,13 @@ acknowledge reports within 72 hours.
 
 | Area | Guarantee |
 | --- | --- |
-| Transport | Remote repositories must use HTTPS — including the official repository at `https://repo.sydia.dev/main/`. Plain HTTP is accepted only for loopback hosts (`localhost`, `127.0.0.1`, `::1`) so local development against `sydia-server` works. App Transport Security only relaxes local networking. |
+| Transport | Remote repositories must use HTTPS — including the official repository at `https://repo.sydia.dev/`. Plain HTTP is accepted only for loopback hosts (`localhost`, `127.0.0.1`, `::1`) so local development against `sydia-server` works. App Transport Security only relaxes local networking. |
 | Index integrity | When a repository publishes `Release` / `InRelease`, Sydia verifies the downloaded index file's size and the strongest checksum it lists (SHA-256, otherwise SHA-1, otherwise MD5) before parsing. A mismatch rejects the refresh. |
 | Signature verification | **Not yet implemented.** `InRelease` armor is unwrapped and its `Release` payload is used, but the OpenPGP signature is not cryptographically verified. Index integrity currently relies on HTTPS plus `Release` checksums. See the roadmap. |
 | Parsing | All repository data is treated as untrusted input. Parsers are pure Swift value transformers with no dynamic code execution, no HTML rendering of package metadata and bounded work. Depictions open in `SFSafariViewController`; no remote content is rendered inside SwiftUI. |
 | Install boundary | Planning is pure and cannot modify the device. Nothing executes until the user reviews the Queue tab and presses Confirm. Removing an `Essential` package or a package another installed package depends on is rejected; conflicts are reported, never silently resolved by removing packages. |
 | Installer backend | Stock iOS and the Simulator use `SimulatedInstaller`, which only updates Sydia's own installed registry. The experimental `SystemInstaller` downloads archives, verifies SHA-256/1/MD5 before invoking `dpkg`, and is only selected when a `dpkg` executable is found on the device. |
-| Deep links | `sydia://` links can navigate and pre-fill the queue or search, but never install, remove or refresh without explicit user action. Only `http(s)` depiction/homepage URLs are opened. |
+| Deep links | `sydia://` links can navigate, pre-fill the queue or search, and propose a repository (`sydia://source`), but never install, remove, add a source or refresh without explicit user action: queue entries wait for Confirm and source links open a confirmation sheet. Repository URLs must be HTTPS (loopback HTTP only) with validated suite/component identifiers. Only `http(s)` depiction/homepage URLs are opened. |
 | Data at rest | Application Support stores repository sources, the simulated installed registry, the Changes feed and cached indexes. No credentials or tokens are stored by the app. |
 
 ## Out of scope / known limitations

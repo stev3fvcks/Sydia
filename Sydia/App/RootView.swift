@@ -91,6 +91,10 @@ struct RootView: View {
             for name in remove { store.enqueue(name: name, action: .remove) }
             selectedTab = .queue
             queuePath = []
+        case .source(let source):
+            store.pendingSourceAddition = source
+            selectedTab = .sources
+            sourcesPath = []
         }
     }
 }

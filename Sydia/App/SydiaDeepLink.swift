@@ -1,4 +1,5 @@
 import Foundation
+import SydiaCore
 
 /// Deep links understood by Sydia (`sydia://` URL scheme).
 ///
@@ -7,12 +8,20 @@ import Foundation
 /// - `sydia://package?name=<package>` — opens a package's detail page
 /// - `sydia://queue?install=<package>&remove=<package>` — queues actions and
 ///   shows the Queue tab for confirmation (nothing is applied without the user
-///   pressing Confirm).
+///   pressing Confirm)
+/// - `sydia://source?url=<repo-base>&suite=<suite>&components=<a,b>&label=<label>`
+///   — asks to add a repository; Sydia shows an explicit confirmation sheet and
+///   never adds or refreshes anything until the user accepts.
+///
+/// Only HTTPS repositories are accepted (plain HTTP is limited to loopback by
+/// `RepositorySource.normalizeURI`). Suite and component values are validated
+/// against the same identifier grammar the APT client accepts.
 enum SydiaDeepLink: Equatable {
     case tab(AppTab)
     case search(query: String)
     case package(name: String)
     case queue(install: [String], remove: [String])
+    case source(RepositorySource)
 
     init?(url: URL) {
         guard url.scheme?.lowercased() == "sydia" else { return nil }
@@ -50,8 +59,49 @@ enum SydiaDeepLink: Equatable {
             let remove = values("remove")
             guard !install.isEmpty || !remove.isEmpty else { return nil }
             self = .queue(install: install, remove: remove)
+        case "source", "add-source", "repo":
+            guard let rawURL = values("url").first,
+                  let normalized = RepositorySource.normalizeURI(rawURL)
+            else { return nil }
+
+            // Suite: default to a flat repository; otherwise must be a safe identifier.
+            let suiteRaw = values("suite").first ?? "./"
+            let isFlat = suiteRaw == "./" || suiteRaw == "."
+            guard isFlat || Self.isValidIdentifier(suiteRaw) else { return nil }
+            let suite = isFlat ? "./" : suiteRaw
+
+            // Components: `components=main,testing` and/or repeated `component=` values.
+            let rawComponents = (values("components") + values("component"))
+                .flatMap { $0.split(whereSeparator: { $0 == "," || $0 == " " }).map(String.init) }
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty }
+            if !rawComponents.isEmpty {
+                guard rawComponents.allSatisfy(Self.isValidIdentifier) else { return nil }
+            }
+            var seen = Set<String>()
+            let components = rawComponents.filter { seen.insert($0).inserted }
+            // A flat repository has no components; a dists repository needs at least one.
+            guard isFlat || !components.isEmpty else { return nil }
+
+            let label = values("label").first.map { String($0.prefix(100)) }
+            self = .source(RepositorySource(
+                uri: normalized,
+                suite: suite,
+                components: components,
+                label: label
+            ))
         default:
             return nil
+        }
+    }
+
+    /// `^[A-Za-z0-9][A-Za-z0-9._-]*$`, max 64 characters (suite/component grammar).
+    static func isValidIdentifier(_ value: String) -> Bool {
+        guard let first = value.unicodeScalars.first, value.count <= 64,
+              first.isASCII, CharacterSet.alphanumerics.contains(first)
+        else { return false }
+        return value.unicodeScalars.allSatisfy { scalar in
+            scalar.isASCII && (CharacterSet.alphanumerics.contains(scalar) || "._-".unicodeScalars.contains(scalar))
         }
     }
 }

@@ -42,8 +42,11 @@ fvcki0S:
   micro headings, `Stev3PrimaryButtonStyle` / `Stev3SecondaryButtonStyle`,
   `Stev3Tag` / `Stev3StatusPill`, `Stev3ProgressRing`, `Stev3EmptyState` and
   `Stev3LabeledRow`.
-- `Sydia/Sydia/App/SydiaTheme.swift` only holds the Sydia brand colors,
+- `Sydia/App/SydiaTheme.swift` only holds the Sydia brand colors,
   `BrandMark`, `SydiaScreen`, `SydiaRootHeader` and the dark search field.
+- `Sydia/App/SydiaDeepLink.swift` parses the `sydia://` scheme (tabs, search,
+  package, queue, source) and `Features/Sources/AddSourceConfirmView.swift`
+  renders the source confirmation sheet.
 - Tab-root screens hide the navigation bar and draw `SydiaRootHeader` (brand
   tile, heavy rounded title, monospaced subtitle, circular icon buttons); pushed
   screens use an inline title over the ink background.
@@ -197,10 +200,23 @@ Views never mutate core values directly; they call store intents
 
 ## Deep links
 
-`SydiaDeepLink` parses `sydia://` URLs in `RootView.onOpenURL`. Links can
-switch tabs, fill the search field, push a package detail route or enqueue
-actions and open the Queue tab. They cannot execute a transaction; pressing
-Confirm in the Queue tab is always required.
+`SydiaDeepLink` parses `sydia://` URLs in `RootView.onOpenURL`:
+
+| Link | Store/view effect |
+| --- | --- |
+| `sydia://tab/<name>` | Switches the selected tab |
+| `sydia://search?q=…` | Sets `store.searchQuery` and shows Search |
+| `sydia://package?name=…` | Pushes the package detail route in Search |
+| `sydia://queue?install=…&remove=…` | Calls `store.enqueue` (idempotent) and shows Queue |
+| `sydia://source?url=…&suite=…&components=…&label=…` | Sets `store.pendingSourceAddition`; `SourcesView` presents `AddSourceConfirmView`, a confirmation sheet. `store.confirmPendingSourceAddition()` adds and refreshes the repository only after the user taps **Add Repository** |
+
+Links cannot execute a transaction or silently add a source: pressing Confirm
+in the Queue tab is always required, and `sydia://source` links always pass
+through the confirmation sheet. The parser rejects non-HTTPS URLs (except
+loopback), non-`sydia` schemes and invalid suite/component identifiers, caps
+the label length and deduplicates components. The server-served repository
+website (`repo.sydia.dev`) emits `sydia://source`, `sydia://queue?install=`
+and `sydia://package?name=` links with RFC 3986 percent-encoded parameters.
 
 ## Security notes
 

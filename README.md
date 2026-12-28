@@ -14,8 +14,14 @@ Cydia / Sileo / Zebra / PurePKG ecosystem — flat and dists repositories,
 semantics — wrapped in a dark, calm interface built on [stev3ui](https://github.com/stev3fvcks/stev3ui).
 
 - **Site:** <https://sydia.dev>
-- **Official repository:** <https://repo.sydia.dev/main/> (`deb [trusted=yes] https://repo.sydia.dev/main/ stable main`)
+- **Official repository:** <https://repo.sydia.dev/> — GPG-signed, archive keyring at <https://repo.sydia.dev/sydia-archive-keyring.gpg>. In Sydia: **Sources → +** and paste `https://repo.sydia.dev` (suite `stable`, component `main`), or tap **Add to Sydia** on <https://repo.sydia.dev/> / <https://sydia.dev>.
 - **Bundle identifier:** `dev.sydia.app`
+
+```sh
+# APT / Sileo-style clients: no /main/ path, no trusted=yes needed
+curl -fsSL https://repo.sydia.dev/sydia-archive-keyring.gpg -o /etc/apt/keyrings/sydia.gpg
+deb [signed-by=/etc/apt/keyrings/sydia.gpg] https://repo.sydia.dev/ stable main
+```
 
 | Sources | Search | Package | Queue |
 | --- | --- | --- | --- |
@@ -131,8 +137,15 @@ Sydia registers the `sydia://` URL scheme for repository pages and automation:
 | `sydia://search?q=tweak` | Opens Search with the query |
 | `sydia://package?name=com.amywhile.aemulo` | Opens a package detail page |
 | `sydia://queue?install=ellekit&remove=com.example.old` | Pre-fills the queue and shows Queue for confirmation |
+| `sydia://source?url=https%3A%2F%2Frepo.sydia.dev&suite=stable&components=main&label=Sydia` | Opens Sydia's **Confirm Source** sheet for a repository; nothing is added or refreshed until you accept |
 
-Deep links never install, remove or refresh anything on their own.
+Deep links never install, remove, add a source or refresh anything on their own:
+queue entries wait for **Confirm** in the Queue tab, and `sydia://source` links
+always go through an explicit confirmation sheet. Only HTTPS repositories are
+accepted (plain HTTP is limited to loopback), and suite/component values are
+validated before the sheet appears. The repository website at
+<https://repo.sydia.dev/> and the landing page use these links for **Add to
+Sydia**, **Install with Sydia** and **View in Sydia**.
 
 ## Architecture
 
@@ -161,8 +174,8 @@ is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Planned work is tracked in
 | Repository | What it is |
 | --- | --- |
 | [Sydia](https://github.com/stev3fvcks/Sydia) | This app and `SydiaCore` (SwiftUI, Swift 6) |
-| [sydia.dev](https://github.com/stev3fvcks/sydia.dev) | Landing page served on Cloudflare Workers at <https://sydia.dev> |
-| [sydia-server](https://github.com/stev3fvcks/sydia-server) | Secure Rust APT repository server; official instance at <https://repo.sydia.dev/main/> |
+| sydia.dev *(private source)* | Landing page served on Cloudflare Workers at <https://sydia.dev> |
+| [sydia-server](https://github.com/stev3fvcks/sydia-server) | Secure Rust APT repository server; official instance at <https://repo.sydia.dev/> (served at the host root with `root_repo = "main"`), GPG-signed, with its own repository website and `sydia://` deep links |
 | [sydia-server-mcp](https://github.com/stev3fvcks/sydia-server-mcp) | MCP stdio server that lets AI agents operate `sydia-server` |
 | [sydia-package-mcp](https://github.com/stev3fvcks/sydia-package-mcp) | MCP stdio server for validating, creating, building and inspecting `.deb` packages |
 | [sydia-package-template](https://github.com/stev3fvcks/sydia-package-template) | GitHub template repo for building and releasing Cydia-style packages |

@@ -46,6 +46,10 @@ final class SydiaStore {
     private(set) var execution = ExecutionState()
     /// Search field contents; kept on the store so deep links can fill it in.
     var searchQuery = ""
+    /// Repository requested through a `sydia://source?...` deep link. The
+    /// Sources tab presents an explicit confirmation sheet while this is set;
+    /// nothing is added or refreshed until the user accepts.
+    var pendingSourceAddition: RepositorySource?
 
     // MARK: Lifecycle
 
@@ -234,6 +238,13 @@ final class SydiaStore {
             candidates = [RepositorySource(uri: normalized, suite: "./", label: URL(string: normalized)?.host)]
         }
 
+        return await addRepositories(candidates)
+    }
+
+    /// Adds repositories that are not already present, refreshes each one and
+    /// returns the ones that were newly added.
+    @discardableResult
+    private func addRepositories(_ candidates: [RepositorySource]) async -> [RepositorySource] {
         var added: [RepositorySource] = []
         for var candidate in candidates {
             guard !sources.contains(where: { $0.isSameRepository(as: candidate) }) else { continue }
@@ -251,6 +262,20 @@ final class SydiaStore {
         }
         cacheBytes = await services.repository.cacheSize()
         return added
+    }
+
+    /// Confirms a repository requested through a `sydia://source?...` link.
+    /// Returns `true` when the repository was newly added and refreshed.
+    @discardableResult
+    func confirmPendingSourceAddition() async -> Bool {
+        guard let source = pendingSourceAddition else { return false }
+        pendingSourceAddition = nil
+        let added = await addRepositories([source])
+        return !added.isEmpty
+    }
+
+    func cancelPendingSourceAddition() {
+        pendingSourceAddition = nil
     }
 
     func removeSource(id: UUID) async {
