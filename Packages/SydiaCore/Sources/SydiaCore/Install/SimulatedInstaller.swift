@@ -31,4 +31,18 @@ public struct SimulatedInstaller: PackageInstaller {
         }
         return state
     }
+
+    public func installLocalArchive(
+        _ record: PackageRecord,
+        archiveURL: URL,
+        installed: InstalledPackages,
+        progress: @escaping @Sendable (InstallerEvent) async -> Void
+    ) async throws -> InstalledPackages {
+        var state = installed
+        await progress(.willDownload(name: record.name, bytes: record.downloadSize))
+        await progress(.willInstall(name: record.name, version: record.versionString))
+        state.install(record, at: Date())
+        await progress(.finished(name: record.name))
+        return state
+    }
 }

@@ -4,6 +4,7 @@ import SydiaCore
 
 struct SourcesView: View {
     @Environment(SydiaStore.self) private var store
+    var onShowChanges: (() -> Void)? = nil
     @State private var showingAdd = false
     @State private var showingSettings = false
 
@@ -17,6 +18,11 @@ struct SourcesView: View {
         SydiaScreen(onRefresh: { await store.refreshAll() }) {
             SydiaRootHeader(title: "Sources", subtitle: subtitle) {
                 HStack(spacing: 8) {
+                    if let onShowChanges {
+                        Stev3IconButton(systemImage: "clock.arrow.circlepath", accessibilityLabel: "Changes") {
+                            onShowChanges()
+                        }
+                    }
                     Stev3IconButton(systemImage: "gearshape.fill", accessibilityLabel: "Settings") {
                         showingSettings = true
                     }

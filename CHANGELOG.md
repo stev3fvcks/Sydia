@@ -4,16 +4,58 @@ All notable changes to Sydia are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
 adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-29
+
+### Added
+
+- **Store tab (paid packages & in-app purchases)** built on
+  [sydia-sdk](https://github.com/stev3fvcks/sydia-sdk) 0.2: paid catalog from
+  every enabled Sydia storefront (`GET /store/v1/products`), price badges and
+  product metadata; product detail with server-priced **Buy** through Stripe
+  Checkout (`checkout_url` in an in-app Safari sheet + payment status polling),
+  development simulated payments, **Restore Purchases**, **Store Account**
+  sheet (anonymous account ID, reveal/copy single-use recovery key, bound
+  devices with revocation, recover account with a recovery key). Purchases
+  are stored in the Keychain (account token, recovery key, device token).
+- **Offline receipt verification**: each owned product shows whether its
+  Ed25519 receipt verifies with the store's `receipt_public_key` and matches
+  its entitlement.
+- **Licensed downloads & installs**: owned packages download through the
+  entitlement/device-gated endpoint, are verified against the catalog size and
+  SHA-256, then installed through the active installer (`SimulatedInstaller` on
+  stock iOS/Simulator; `SystemInstaller` adds `dpkg --install` for local
+  archives on jailbroken devices). `PackageInstaller` gained
+  `installLocalArchive(_:archiveURL:installed:progress:)`.
+- **In-house push notifications** (no APNs): Settings → Notifications
+  subscribes the device to `repo.sydia.dev` topic `dev.sydia.welcome`,
+  registers/updates/unregisters through `SydiaPushClient`, long-polls
+  `GET /store/v1/push/messages` while Sydia is open and presents local
+  notifications (foreground banners via `UNUserNotificationCenter`). The push
+  token is kept in the Keychain; the last seen sequence number is persisted.
+- **Store account in Settings** (owned count, accounts, recovery key sheet).
+- Default sources now include the official Sydia repository
+  (`https://repo.sydia.dev/`, suite `stable`, component `main`).
+- `sydia://store[?product=<package>]` deep links and `sydia://tab/store`;
+  `sydia://tab/changes` now opens the Changes sheet. Changes moved from a tab
+  to a sheet launched from the Sources header so Store, Sources, Installed,
+  Search and Queue all stay visible in the tab bar.
+- Debug-only `-sydia-debug-buy <package>` QA hook (not in release builds).
+- Store screenshots in `docs/screenshots/07-store.png` and
+  `08-store-product.png` (local test store with simulated payments).
+
+### Changed
+
+- App version 0.3.0 (build 3); project.yml depends on sibling `sydia-sdk`
+  (`../sydia-sdk`). CI checks out `stev3ui` and `sydia-sdk`.
+- Queue tab badge / ordering unchanged; Changes sheet keeps Clear/Done actions.
 
 ### Ecosystem
 
 - Documented the paid-package store, in-house push service and
-  [sydia-sdk](https://github.com/stev3fvcks/sydia-sdk) (Objective-C + Swift in-app
-  purchase / push client) added in `sydia-server` 0.3.0; app store/push UI and
-  the legacy-iOS app port are tracked in `docs/ROADMAP.md`.
-
-### Added
+  [sydia-sdk](https://github.com/stev3fvcks/sydia-sdk) (Objective-C + Swift
+  in-app purchase / push client). Legacy-iOS app port status remains tracked in
+  `docs/ROADMAP.md` (the SDK core builds for iOS 12; the Sydia app target is
+  still iOS 18+).
 
 - `sydia://source?url=…&suite=…&components=…&label=…` deep links (aliases
   `add-source`, `repo`): Sydia opens a **Confirm Source** sheet showing the

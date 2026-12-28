@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Observation
 import SydiaCore
@@ -104,6 +105,22 @@ final class SydiaStore {
 
     func displayName(for source: RepositorySource) -> String {
         releases[source.id]?.displayName ?? source.label ?? source.host
+    }
+
+    /// Storefront origins (scheme://host[:port]) for enabled repository
+    /// sources, in source order. Multiple sources on the same host share one
+    /// store account.
+    var storefrontSources: [StorefrontSource] {
+        var seen = Set<String>()
+        var result: [StorefrontSource] = []
+        for source in sources where source.isEnabled {
+            guard let base = source.baseURL, let origin = StoreKeys.originURL(from: base) else { continue }
+            let key = StoreKeys.key(for: origin)
+            if seen.insert(key).inserted {
+                result.append(StorefrontSource(baseURL: origin, name: displayName(for: source)))
+            }
+        }
+        return result
     }
 
     func sourceName(for record: PackageRecord) -> String? {
@@ -440,6 +457,66 @@ final class SydiaStore {
         ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
     }
 
+    // MARK: Paid packages
+
+    /// Install a paid package after `CommerceModel` downloaded and verified the
+    /// licensed archive. The archive checksum is re-checked here, a synthetic
+    /// `PackageRecord` is built from the store catalog metadata and the active
+    /// installer applies it (`dpkg --install` on jailbroken devices, or the
+    /// simulated registry on stock iOS / the Simulator).
+    func installPaidPackage(product: ProductInfo, archiveData: Data) async throws {
+        let digest = SHA256.hash(data: archiveData).map { String(format: "%02x", $0) }.joined()
+        if let expected = product.sha256?.lowercased(), !expected.isEmpty, digest != expected {
+            throw PaidInstallError.checksumMismatch
+        }
+        let source = sources.first { source in
+            source.baseURL
+                .flatMap { StoreKeys.originURL(from: $0) }
+                .map { StoreKeys.key(for: $0) } == product.storeKey
+        }
+        var fields: [ControlStanza.Field] = [
+            .init(name: "Package", value: product.name),
+            .init(name: "Version", value: product.version),
+            .init(name: "Architecture", value: product.architecture),
+            .init(name: "Name", value: product.title),
+            .init(name: "Section", value: product.section.isEmpty ? "Uncategorized" : product.section),
+            .init(name: "Description", value: product.synopsis),
+            .init(name: "SHA256", value: product.sha256 ?? digest),
+        ]
+        if product.sizeBytes > 0 {
+            fields.append(.init(name: "Size", value: String(product.sizeBytes)))
+        }
+        if let installed = product.installedSizeKiB {
+            fields.append(.init(name: "Installed-Size", value: String(installed)))
+        }
+        if let depends = product.depends, !depends.isEmpty {
+            fields.append(.init(name: "Depends", value: depends))
+        }
+        guard let record = PackageRecord(
+            stanza: ControlStanza(fields: fields),
+            sourceID: source?.id,
+            baseURL: source?.baseURL
+        ) else {
+            throw PaidInstallError.invalidMetadata
+        }
+
+        let temp = FileManager.default.temporaryDirectory
+            .appendingPathComponent("sydia-paid-\(UUID().uuidString)-\(product.name).deb")
+        try archiveData.write(to: temp, options: .atomic)
+        defer { try? FileManager.default.removeItem(at: temp) }
+
+        let updated = try await services.installer.installLocalArchive(
+            record,
+            archiveURL: temp,
+            installed: installed
+        ) { [weak self] event in
+            await self?.handle(event)
+        }
+        installed = updated
+        rebuildDerivedState()
+        persist()
+    }
+
     // MARK: Persistence
 
     private func persist() {
@@ -450,5 +527,20 @@ final class SydiaStore {
             refreshOnLaunch: refreshOnLaunch,
             lastRefresh: lastRefresh
         ))
+    }
+}
+
+/// Errors raised while installing a paid package from a licensed download.
+enum PaidInstallError: LocalizedError, Sendable {
+    case checksumMismatch
+    case invalidMetadata
+
+    var errorDescription: String? {
+        switch self {
+        case .checksumMismatch:
+            return "The downloaded package failed its SHA-256 checksum verification."
+        case .invalidMetadata:
+            return "The store catalog did not contain valid package metadata."
+        }
     }
 }

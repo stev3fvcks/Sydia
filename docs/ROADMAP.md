@@ -38,30 +38,44 @@ client” and “drop-in daily-driver package manager on jailbroken devices”.
   labels and localization.
 - XCUITest coverage for deep-link driven flows and queue confirmation.
 
-## Payments, push and developer freedom (server + SDK ready, app wiring next)
+## Payments, push and developer freedom
 
-`sydia-server` 0.3 and [sydia-sdk](https://github.com/stev3fvcks/sydia-sdk) 0.1 already ship the store and push
-backend: paid packages with server-side prices, anti-theft delivery (paid
-archives removed from public indexes/pool, entitlement-gated downloads),
-HMAC-signed payment webhooks, Ed25519-signed receipts, an in-house long-poll
-push service, plugin webhooks and a plugin push API. The SDK covers account
-creation, catalog, orders, restore, licensed downloads, receipt verification
-and push polling in Objective-C (iOS 12+) and Swift.
+Shipped in Sydia 0.3 / sydia-server 0.4 / sydia-sdk 0.2:
 
-Next in the app:
+- **Server**: paid packages with server-side prices, anti-theft delivery (paid
+  archives removed from public indexes/pool, entitlement-gated downloads),
+  anonymous accounts with single-use recovery keys, account-bound device
+  limits/revocation (`X-Sydia-Device-Token`), Stripe Checkout adapter with
+  signed webhooks (or generic HMAC payment webhooks), Ed25519-signed receipts,
+  an in-house long-poll push service and plugin webhooks/push API.
+- **SDK**: Objective-C core verified to build for iOS 12 (and macOS tests) plus
+  a Swift overlay with offline receipt verification, account/device/recovery
+  APIs, checkout URLs and push polling.
+- **App**: Store tab, Buy (Stripe Checkout / simulated dev payments), Restore
+  Purchases, offline receipt verification, licensed download + checksum check +
+  install, Store Account sheet (recovery key + bound devices) and in-house push
+  notifications while open.
 
-- **Store UI in Sydia**: show price badges on paid packages, purchase and
-  restore flows through `sydia-sdk`, owned state in package detail and the
-  installer downloading paid archives with the account token.
-- **Push client in Sydia**: register the device via `SydiaPushClient`, poll in
-  the background and present local notifications for subscribed topics.
-- **Account management**: view owned packages, link/backup the account token,
-  and optional server-side device limits / revocation for anti-sharing.
-- **Legacy iOS port**: the SDK core already targets old iOS; the Sydia app
-  currently requires iOS 18. A compatibility build (UIKit/ObjC shell for old
-  iOS, or lowering the SwiftUI target) is planned so rooted legacy devices get
-  the same store and push features.
+Still open:
 
+- **Legacy iOS app port**: the SDK core targets iOS 12 and compiles for iOS
+  device, but the Sydia app itself still requires iOS 18 (SwiftUI + Observation
+  + SydiaCore iOS 18). A UIKit/ObjC compatibility shell for old jailbroken
+  devices is the next major porting project; it can reuse sydia-sdk and
+  sydia-server unchanged.
+- **Background push on stock iOS**: the in-house push client long-polls while
+  Sydia is open. Reliable delivery while suspended/terminated needs either a
+  jailbroken background daemon or an iOS background execution strategy; APNs is
+  intentionally not used.
+- **Payment provider on the official instance**: the server supports Stripe
+  Checkout, but `repo.sydia.dev` has no Stripe keys configured yet, so no live
+  paid products exist. The app disables Buy with an explanation until the
+  operator configures Stripe (or another adapter).
+- **Refunds/disputes automation** and tax handling (merchant-side operations in
+  Stripe; server-side revocation webhooks are future work).
+- **Legacy app accessibility/localization** and XCUITest coverage.
+
+## Longer term
 ## Longer term
 
 - Repository health dashboard (last refresh, response time, index age).

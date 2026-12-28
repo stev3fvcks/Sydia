@@ -116,6 +116,26 @@ public struct SystemInstaller: PackageInstaller {
         return state
     }
 
+    /// Install a caller-provided `.deb` archive with `dpkg` (paid packages are
+    /// downloaded with the store's licensed endpoint and verified by the caller
+    /// before reaching this method).
+    public func installLocalArchive(
+        _ record: PackageRecord,
+        archiveURL: URL,
+        installed: InstalledPackages,
+        progress: @escaping @Sendable (InstallerEvent) async -> Void
+    ) async throws -> InstalledPackages {
+        var state = installed
+        await progress(.willInstall(name: record.name, version: record.versionString))
+        let output = try CommandRunner.run(executable: dpkgPath, arguments: ["--install", archiveURL.path])
+        guard output.succeeded else {
+            throw RepositoryError.commandFailed(output.output.isEmpty ? "dpkg --install failed" : output.output)
+        }
+        state.install(record, at: Date())
+        await progress(.finished(name: record.name))
+        return state
+    }
+
     private func download(_ record: PackageRecord) async throws -> URL {
         guard let url = record.downloadURL else {
             throw RepositoryError.invalidURL(record.filename ?? record.name)

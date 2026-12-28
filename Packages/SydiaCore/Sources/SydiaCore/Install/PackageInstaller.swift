@@ -24,4 +24,15 @@ public protocol PackageInstaller: Sendable {
         installed: InstalledPackages,
         progress: @escaping @Sendable (InstallerEvent) async -> Void
     ) async throws -> InstalledPackages
+
+    /// Install a single archive supplied by the caller (used for licensed
+    /// downloads of paid packages, which are not listed in the public APT
+    /// index). Implementations must verify/install `archiveURL` and return the
+    /// updated registry.
+    func installLocalArchive(
+        _ record: PackageRecord,
+        archiveURL: URL,
+        installed: InstalledPackages,
+        progress: @escaping @Sendable (InstallerEvent) async -> Void
+    ) async throws -> InstalledPackages
 }

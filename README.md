@@ -27,8 +27,14 @@ deb [signed-by=/etc/apt/keyrings/sydia.gpg] https://repo.sydia.dev/ stable main
 | --- | --- | --- | --- |
 | ![Sources](docs/screenshots/01-sources.png) | ![Search results](docs/screenshots/03-search-results.png) | ![Package detail](docs/screenshots/04-package.png) | ![Queue](docs/screenshots/05-queue.png) |
 
-*Screenshots are from Sydia 0.2 on iOS 18.6 with the built-in Chariz, Havoc,
-ElleKit and Procursus sources plus the official `repo.sydia.dev` source.*
+| Store | Store product (owned, receipt verified offline) |
+| --- | --- |
+| ![Store](docs/screenshots/07-store.png) | ![Owned paid product with verified receipt](docs/screenshots/08-store-product.png) |
+
+*Screenshots are from Sydia 0.2/0.3 on iOS 18.6 with the built-in Chariz, Havoc,
+ElleKit and Procursus sources plus the official `repo.sydia.dev` source. The
+Store screenshots were captured against a local Sydia store with simulated test
+payments and a paid template package ($4.99).*
 
 **Changes, end to end.** Publishing `dev.sydia.welcome` 1.0.1 to
 `repo.sydia.dev` with `sydia-server-mcp` and refreshing in Sydia produces a
@@ -38,8 +44,22 @@ real update entry in the Changes feed:
 
 ## Highlights
 
-- **Real repositories, no mocks.** Chariz, Havoc, ElleKit and Procursus work out
-  of the box (flat and dists layouts, gzip/xz/plain indexes, ETag caching).
+- **Real repositories, no mocks.** Sydia (official `repo.sydia.dev`), Chariz,
+  Havoc, ElleKit and Procursus work out of the box (flat and dists layouts,
+  gzip/xz/plain indexes, ETag caching).
+- **Paid packages & in-app purchases without StoreKit.** A **Store** tab lists
+  server-priced paid packages from enabled Sydia repositories, handles anonymous
+  accounts with a Keychain-stored recovery key, starts Stripe Checkout (or
+  simulated test payments in development), verifies Ed25519 receipts offline,
+  binds devices with server-enforced limits/revocation, downloads licensed
+  `.deb`s with checksum verification and installs them through the active
+  installer (simulation or `dpkg`). Built on [sydia-sdk](https://github.com/stev3fvcks/sydia-sdk).
+- **In-house push notifications.** Settings → Notifications subscribes this
+  device to Sydia's own push service (`repo.sydia.dev`, topic
+  `dev.sydia.welcome`) with no APNs and no Apple developer account; while Sydia
+  is open, notifications arrive as local notifications. Packages can use
+  `sydia-sdk` to subscribe to their own topics and send through a plugin push
+  API.
 - **Integrity checked.** Each index is verified against the size and strongest
   checksum in `Release` / `InRelease` before it is parsed.
 - **Proper resolver.** A pure `TransactionPlanner` handles `Depends`,
@@ -62,9 +82,9 @@ real update entry in the Changes feed:
   [fvcki0S](https://github.com/stev3fvcks/fvcki0S).
 - **Search, sections, installed registry, deep links**, repository enable/disable
   and removal, add-source from URL / `sources.list` line / deb822 stanza.
-- **Only first-party code.** Apple frameworks plus `SydiaCore` and `stev3ui` —
-  no third-party dependencies.
-- **Swift 6 strict concurrency**, 108 core unit tests and a `sydia-probe` CLI for
+- **Only first-party code.** Apple frameworks plus `SydiaCore`, `stev3ui` and
+  `sydia-sdk` — no third-party dependencies.
+- **Swift 6 strict concurrency**, 109 core unit tests and a `sydia-probe` CLI for
   checking repository parsing from the terminal.
 
 ## What works where
@@ -75,7 +95,8 @@ real update entry in the Changes feed:
 | Dependency + conflict planning, Queue | Yes | Yes |
 | Install / remove / upgrade | Simulation (Sydia's own registry only) | Experimental via `dpkg` backend |
 | OpenPGP signature verification | Not yet — integrity via HTTPS + `Release` checksums | Same |
-| Store purchases, licensed downloads and push (via [sydia-sdk](https://github.com/stev3fvcks/sydia-sdk) / server API) | Server + SDK ready; Sydia app store UI is on the roadmap | Same |
+| Store purchases, licensed downloads, restore and recovery key (via [sydia-sdk](https://github.com/stev3fvcks/sydia-sdk)) | Yes — purchase, receipt verification, licensed download/install (simulation) and restore | Same (paid installs run `dpkg --install`) |
+| Push notifications (in-house, no APNs) | Yes while Sydia is open (local notifications from long-poll) | Same |
 
 Read [SECURITY.md](SECURITY.md) for the full trust model. Sydia never renders
 repository HTML inside the app; depictions and homepages open in
@@ -84,18 +105,20 @@ HTTPS (plain HTTP is allowed only for loopback development).
 
 ## Getting started
 
-Sydia's app target uses the `stev3ui` Swift package from a sibling checkout two
-levels above the app repo root:
+Sydia's app target uses the `stev3ui` and `sydia-sdk` Swift packages from
+sibling checkouts:
 
 ```
 repositories/
-├── stev3ui/            # https://github.com/stev3fvcks/stev3ui
+├── stev3ui/            # https://github.com/stev3fvcks/stev3ui   (project.yml → ../../stev3ui)
 └── Sydia/
-    └── Sydia/          # this repository (project.yml → ../../stev3ui)
+    ├── Sydia/          # this repository
+    └── sydia-sdk/      # https://github.com/stev3fvcks/sydia-sdk (project.yml → ../sydia-sdk)
 ```
 
 ```sh
 git clone https://github.com/stev3fvcks/stev3ui.git stev3ui
+git clone https://github.com/stev3fvcks/sydia-sdk.git Sydia/sydia-sdk
 git clone https://github.com/stev3fvcks/Sydia.git Sydia/Sydia
 cd Sydia/Sydia
 xcodegen generate        # generate Sydia.xcodeproj (XcodeGen required)
@@ -105,7 +128,7 @@ open Sydia.xcodeproj     # select the Sydia scheme and run on an iOS 18+ simulat
 Command line:
 
 ```sh
-swift test --package-path Packages/SydiaCore   # 108 core tests
+swift test --package-path Packages/SydiaCore   # 109 core tests
 swift test --package-path ../../stev3ui        # stev3ui package tests
 make build                                     # iOS Simulator build
 swift run --package-path Packages/SydiaCore sydia-probe https://repo.chariz.com/
@@ -134,7 +157,8 @@ Sydia registers the `sydia://` URL scheme for repository pages and automation:
 
 | Link | Effect |
 | --- | --- |
-| `sydia://tab/sources` (also `changes`, `installed`, `search`, `queue`) | Switches tab |
+| `sydia://tab/store` (also `sources`, `installed`, `search`, `queue`) | Switches tab (`changes` opens the Changes sheet from Sources) |
+| `sydia://store` / `sydia://store?product=com.example.paid` | Opens the Store tab, optionally on a paid product once the catalog loads |
 | `sydia://search?q=tweak` | Opens Search with the query |
 | `sydia://package?name=com.amywhile.aemulo` | Opens a package detail page |
 | `sydia://queue?install=ellekit&remove=com.example.old` | Pre-fills the queue and shows Queue for confirmation |

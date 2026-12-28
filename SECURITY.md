@@ -32,19 +32,24 @@ acknowledge reports within 72 hours.
 
 ## Paid packages and push
 
-The Sydia app itself does not yet sell packages; the store and push services
-live in `sydia-server` and `sydia-sdk`:
+The Sydia app integrates the store and push services through `sydia-sdk`:
 
 - Prices are set server-side only; paid archives are excluded from public
   indexes and pool routes and download only with an entitlement-bearing account
-  token.
-- Payment webhooks are HMAC-SHA256 authenticated with exact amount checks;
-  receipts are Ed25519-signed and verifiable offline with the server's public
-  key.
-- Account and device tokens are bearer secrets stored hashed on the server;
-  the SDK leaves persistence to the host app (Keychain recommended).
+  token plus a bound device token when the server requires device binding.
+- Payment uses hosted Stripe Checkout (or a generic HMAC adapter); the app
+  never sees payment card data or provider secrets. Stripe webhooks verify the
+  timestamped signature, amount and currency.
+- Receipts are Ed25519-signed and verified offline in the app against the
+  store's published `receipt_public_key`; payload fields are checked against
+  the entitlement. Downloaded archives are verified against catalog size and
+  SHA-256 before installation.
+- Account token, single-use recovery key and device token are stored in the
+  Keychain (`AfterFirstUnlockThisDeviceOnly`, not synced) and never logged;
+  the server stores only SHA-256 digests. The Store Account sheet reveals the
+  recovery key only on request.
 - Push uses outbound long-polling over HTTPS (no inbound device connections,
-  no APNs).
+  no APNs) while the app is open; the push token is stored in the Keychain.
 
 ## Out of scope / known limitations
 

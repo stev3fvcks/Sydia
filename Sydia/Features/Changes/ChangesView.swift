@@ -6,6 +6,7 @@ import SydiaCore
 /// already seen them once.
 struct ChangesView: View {
     @Environment(SydiaStore.self) private var store
+    var onDismiss: (() -> Void)? = nil
 
     private struct DayGroup: Identifiable {
         let id: String
@@ -43,10 +44,17 @@ struct ChangesView: View {
     var body: some View {
         SydiaScreen {
             SydiaRootHeader(title: "Changes", subtitle: subtitle) {
-                if !store.changeLog.isEmpty {
-                    HeaderTextButton(title: "Clear", tint: Palette.steel, isDestructive: true) {
-                        Haptic.tap()
-                        store.clearChangeLog()
+                HStack(spacing: 8) {
+                    if !store.changeLog.isEmpty {
+                        HeaderTextButton(title: "Clear", tint: Palette.steel, isDestructive: true) {
+                            Haptic.tap()
+                            store.clearChangeLog()
+                        }
+                    }
+                    if let onDismiss {
+                        HeaderTextButton(title: "Done", tint: SydiaBrand.accent) {
+                            onDismiss()
+                        }
                     }
                 }
             }

@@ -3,9 +3,11 @@ import SydiaCore
 
 /// Deep links understood by Sydia (`sydia://` URL scheme).
 ///
-/// - `sydia://tab/<sources|changes|installed|search|queue>`
+/// - `sydia://tab/<store|sources|changes|installed|search|queue>`
 /// - `sydia://search?q=<query>` — opens Search with the query filled in
 /// - `sydia://package?name=<package>` — opens a package's detail page
+/// - `sydia://store` / `sydia://store?product=<package>` — opens the Store tab,
+///   optionally on a paid product's detail page
 /// - `sydia://queue?install=<package>&remove=<package>` — queues actions and
 ///   shows the Queue tab for confirmation (nothing is applied without the user
 ///   pressing Confirm)
@@ -22,6 +24,7 @@ enum SydiaDeepLink: Equatable {
     case package(name: String)
     case queue(install: [String], remove: [String])
     case source(RepositorySource)
+    case store(product: String?)
 
     init?(url: URL) {
         guard url.scheme?.lowercased() == "sydia" else { return nil }
@@ -42,6 +45,7 @@ enum SydiaDeepLink: Equatable {
         case "tab":
             let name = url.pathComponents.dropFirst().first?.lowercased() ?? ""
             switch name {
+            case "store": self = .tab(.store)
             case "sources": self = .tab(.sources)
             case "changes": self = .tab(.changes)
             case "installed": self = .tab(.installed)
@@ -51,6 +55,12 @@ enum SydiaDeepLink: Equatable {
             }
         case "search":
             self = .search(query: values("q").first ?? "")
+        case "store":
+            let rawProduct = values("product").first
+            if let rawProduct {
+                guard rawProduct.count <= 128, Self.isValidPackageName(rawProduct) else { return nil }
+            }
+            self = .store(product: rawProduct)
         case "package":
             guard let name = values("name").first else { return nil }
             self = .package(name: name)
@@ -92,6 +102,16 @@ enum SydiaDeepLink: Equatable {
             ))
         default:
             return nil
+        }
+    }
+
+    /// `^[A-Za-z0-9][A-Za-z0-9.+_-]*$`, max 128 characters (Debian package grammar).
+    static func isValidPackageName(_ value: String) -> Bool {
+        guard let first = value.unicodeScalars.first, value.count <= 128,
+              first.isASCII, CharacterSet.alphanumerics.contains(first)
+        else { return false }
+        return value.unicodeScalars.allSatisfy { scalar in
+            scalar.isASCII && (CharacterSet.alphanumerics.contains(scalar) || ".+_-".unicodeScalars.contains(scalar))
         }
     }
 

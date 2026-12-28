@@ -102,4 +102,23 @@ final class InstallerTests: XCTestCase {
         XCTAssertFalse(failing.succeeded)
         XCTAssertNotEqual(failing.exitCode, 0)
     }
+
+    func testSimulatedInstallerInstallsLocalArchive() async throws {
+        let record = try record("com.example.alpha")
+        let recorder = EventRecorder()
+        let result = try await SimulatedInstaller().installLocalArchive(
+            record,
+            archiveURL: URL(fileURLWithPath: "/tmp/does-not-need-to-exist.deb"),
+            installed: InstalledPackages()
+        ) { event in
+            await recorder.append(event)
+        }
+        XCTAssertEqual(result["com.example.alpha"]?.record.name, "com.example.alpha")
+        let events = await recorder.events
+        XCTAssertEqual(events, [
+            .willDownload(name: "com.example.alpha", bytes: record.downloadSize),
+            .willInstall(name: "com.example.alpha", version: record.versionString),
+            .finished(name: "com.example.alpha"),
+        ])
+    }
 }

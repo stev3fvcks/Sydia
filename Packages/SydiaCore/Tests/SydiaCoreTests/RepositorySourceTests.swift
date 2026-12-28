@@ -148,11 +148,13 @@ final class RepositorySourceTests: XCTestCase {
 
     func testDefaultSources() {
         let defaults = DefaultSources.make()
-        XCTAssertEqual(defaults.count, 4)
-        XCTAssertEqual(Set(defaults.map(\.id)).count, 4)
+        XCTAssertEqual(defaults.count, 5)
+        XCTAssertEqual(Set(defaults.map(\.id)).count, 5)
         XCTAssertTrue(defaults.allSatisfy(\.isBuiltIn))
         XCTAssertTrue(defaults.allSatisfy { $0.baseURL != nil })
-        XCTAssertEqual(defaults.map(\.displayLabel), ["Chariz", "Havoc", "ElleKit", "Procursus"])
+        XCTAssertEqual(defaults.map(\.displayLabel), ["Sydia", "Chariz", "Havoc", "ElleKit", "Procursus"])
+        XCTAssertEqual(defaults.first?.uri, "https://repo.sydia.dev")
+        XCTAssertFalse(defaults.first?.isFlat ?? true, "the official repository is a dists repository served at the host root")
         XCTAssertEqual(DefaultSources.make().map(\.id), defaults.map(\.id), "Default IDs must be deterministic for cache reuse")
         // The documented sources.list text parses to the same repositories.
         let reparsed = RepositorySource.parse(DefaultSources.sourceListText)
