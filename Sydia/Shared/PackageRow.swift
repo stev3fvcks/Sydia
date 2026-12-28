@@ -1,41 +1,53 @@
 import SwiftUI
+import Stev3UI
 import SydiaCore
 
-/// Standard package list row: icon, title, synopsis and optional metadata.
-struct PackageRow: View {
+/// Package card in the stev3ui style: icon, title, synopsis, metadata and an
+/// optional trailing chevron.
+struct PackageCard: View {
     let record: PackageRecord
     var subtitle: String?
     var showSection = false
+    var showsChevron = true
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            PackageIcon(record: record)
+        HStack(alignment: .center, spacing: 12) {
+            PackageIcon(record: record, size: 46)
             VStack(alignment: .leading, spacing: 3) {
                 Text(record.title)
-                    .font(.headline)
-                    .foregroundStyle(.primary)
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .foregroundStyle(Palette.white)
                     .lineLimit(1)
                 if !record.synopsis.isEmpty {
                     Text(record.synopsis)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .font(.system(size: 12.5, weight: .regular, design: .rounded))
+                        .foregroundStyle(Palette.steel)
                         .lineLimit(2)
+                        .multilineTextAlignment(.leading)
                 }
                 if let subtitle {
-                    Text(subtitle)
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
+                    Text(subtitle.uppercased())
+                        .font(.system(size: 9.5, weight: .semibold, design: .monospaced))
+                        .tracking(0.6)
+                        .foregroundStyle(Palette.smoke)
                         .lineLimit(1)
                 } else if showSection {
-                    Text(record.sectionName)
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
+                    Text("\(record.sectionName) · v\(record.versionString)".uppercased())
+                        .font(.system(size: 9.5, weight: .semibold, design: .monospaced))
+                        .tracking(0.6)
+                        .foregroundStyle(Palette.smoke)
                         .lineLimit(1)
                 }
             }
             Spacer(minLength: 0)
+            if showsChevron {
+                Stev3Chevron()
+            }
         }
-        .padding(.vertical, 3)
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .stev3Panel(cornerRadius: 16)
+        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }
 
@@ -55,9 +67,9 @@ enum DependencyStatus {
 
     var color: Color {
         switch self {
-        case .installed: return .green
-        case .available: return .accentColor
-        case .missing: return .red
+        case .installed: return Palette.success
+        case .available: return SydiaBrand.accent
+        case .missing: return Palette.danger
         }
     }
 }

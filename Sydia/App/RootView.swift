@@ -1,4 +1,5 @@
 import SwiftUI
+import Stev3UI
 import SydiaCore
 
 enum AppTab: Hashable {
@@ -28,23 +29,26 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: $selectedTab) {
-            Tab("Sources", systemImage: "shippingbox", value: AppTab.sources) {
+            Tab("Sources", systemImage: "shippingbox.fill", value: AppTab.sources) {
                 NavigationStack(path: $sourcesPath) { SourcesView().appDestinations() }
             }
             Tab("Changes", systemImage: "clock.arrow.circlepath", value: AppTab.changes) {
                 NavigationStack(path: $changesPath) { ChangesView().appDestinations() }
             }
-            Tab("Installed", systemImage: "square.stack.3d.up", value: AppTab.installed) {
+            Tab("Installed", systemImage: "square.stack.3d.up.fill", value: AppTab.installed) {
                 NavigationStack(path: $installedPath) { InstalledView().appDestinations() }
             }
             Tab("Search", systemImage: "magnifyingglass", value: AppTab.search) {
                 NavigationStack(path: $searchPath) { SearchView().appDestinations() }
             }
-            Tab("Queue", systemImage: "arrow.down.circle", value: AppTab.queue) {
+            Tab("Queue", systemImage: "arrow.down.circle.fill", value: AppTab.queue) {
                 NavigationStack(path: $queuePath) { QueueView().appDestinations() }
             }
             .badge(store.queue.count)
         }
+        .tint(SydiaBrand.accent)
+        .stev3Theme(.sydia)
+        .preferredColorScheme(.dark)
         .task {
             await store.bootstrap()
             #if DEBUG

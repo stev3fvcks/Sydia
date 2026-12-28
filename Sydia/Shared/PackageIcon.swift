@@ -1,7 +1,9 @@
 import SwiftUI
+import Stev3UI
 import SydiaCore
 
-/// Remote package icon with a deterministic monogram fallback.
+/// Remote package icon with a deterministic monogram fallback in the Sydia
+/// brand palette.
 struct PackageIcon: View {
     let record: PackageRecord
     var size: CGFloat = 46
@@ -21,10 +23,10 @@ struct PackageIcon: View {
             }
         }
         .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: size * 0.24, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: size * 0.26, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: size * 0.24, style: .continuous)
-                .strokeBorder(.black.opacity(0.06), lineWidth: 0.5)
+            RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
+                .strokeBorder(Palette.hairline, lineWidth: 1)
         }
         .accessibilityHidden(true)
     }
@@ -33,7 +35,7 @@ struct PackageIcon: View {
         ZStack {
             LinearGradient(colors: paletteColors, startPoint: .topLeading, endPoint: .bottomTrailing)
             Text(monogram)
-                .font(.system(size: size * 0.42, weight: .bold, design: .rounded))
+                .font(.system(size: size * 0.42, weight: .heavy, design: .rounded))
                 .foregroundStyle(.white)
         }
         .frame(width: size, height: size)
@@ -47,11 +49,11 @@ struct PackageIcon: View {
     }
 
     private static let palette: [[Color]] = [
-        [Color(red: 0.36, green: 0.36, blue: 0.90), Color(red: 0.55, green: 0.30, blue: 0.86)],
-        [Color(red: 0.16, green: 0.55, blue: 0.86), Color(red: 0.12, green: 0.36, blue: 0.74)],
-        [Color(red: 0.90, green: 0.38, blue: 0.36), Color(red: 0.74, green: 0.22, blue: 0.44)],
-        [Color(red: 0.12, green: 0.66, blue: 0.55), Color(red: 0.06, green: 0.45, blue: 0.50)],
-        [Color(red: 0.93, green: 0.56, blue: 0.20), Color(red: 0.80, green: 0.33, blue: 0.20)],
+        [Color(red: 0.36, green: 0.32, blue: 0.92), Color(red: 0.62, green: 0.32, blue: 0.90)],
+        [Color(red: 0.25, green: 0.42, blue: 0.90), Color(red: 0.44, green: 0.28, blue: 0.84)],
+        [Color(red: 0.58, green: 0.30, blue: 0.88), Color(red: 0.80, green: 0.34, blue: 0.74)],
+        [Color(red: 0.30, green: 0.30, blue: 0.82), Color(red: 0.50, green: 0.36, blue: 0.96)],
+        [Color(red: 0.46, green: 0.36, blue: 0.96), Color(red: 0.70, green: 0.42, blue: 0.88)],
     ]
 
     private var paletteColors: [Color] {
@@ -64,10 +66,10 @@ struct PackageIcon: View {
 }
 
 /// Repository avatar: tries the Cydia-convention `CydiaIcon.png` at the repo
-/// base and falls back to a styled globe tile.
+/// base and falls back to a brand-gradient package tile.
 struct SourceAvatar: View {
     let source: RepositorySource
-    var size: CGFloat = 40
+    var size: CGFloat = 44
 
     var body: some View {
         Group {
@@ -84,14 +86,18 @@ struct SourceAvatar: View {
             }
         }
         .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: size * 0.24, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: size * 0.26, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
+                .strokeBorder(Palette.hairline, lineWidth: 1)
+        }
         .accessibilityHidden(true)
     }
 
     private var fallback: some View {
         ZStack {
             LinearGradient(
-                colors: [Color(red: 0.25, green: 0.42, blue: 0.88), Color(red: 0.44, green: 0.29, blue: 0.80)],
+                colors: [SydiaBrand.indigo, SydiaBrand.violet],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )

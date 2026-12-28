@@ -1,7 +1,7 @@
 # Contributing to Sydia
 
-Thanks for helping make the jailbreak community AI and modern open-source
-software development ready! Sydia is a SwiftUI app plus a dependency-free Swift
+Thanks for helping make the jailbreak community ready for AI and modern
+open-source software development! Sydia is a SwiftUI app plus a dependency-free Swift
 package (`SydiaCore`). Issues and pull requests are welcome.
 
 ## Getting started
@@ -13,8 +13,11 @@ Requirements:
 - Python 3 + Pillow only if you regenerate the app icon
 
 ```sh
-git clone https://github.com/stev3fvcks/Sydia.git
-cd Sydia
+# stev3ui is the shared SwiftUI design system and lives next to the Sydia
+# umbrella: the app's project.yml references it as ../../stev3ui.
+git clone https://github.com/stev3fvcks/stev3ui.git stev3ui
+git clone https://github.com/stev3fvcks/Sydia.git Sydia/Sydia
+cd Sydia/Sydia
 xcodegen generate
 open Sydia.xcodeproj
 ```
@@ -31,8 +34,11 @@ swift run --package-path Packages/SydiaCore sydia-probe https://repo.chariz.com/
 
 - `Packages/SydiaCore` — pure Swift models, parsers, repository client,
   planner, installers. No SwiftUI, no UIKit; fully unit-tested.
-- `Sydia/` — the iOS app: `App/` (store, services, routing, deep links),
-  `Features/` (one folder per tab/feature), `Shared/` (reusable views).
+- `Sydia/` — the iOS app: `App/` (store, services, routing, deep links,
+  `SydiaTheme`), `Features/` (one folder per tab/feature), `Shared/` (reusable
+  views). Visual primitives come from the sibling `stev3ui` package — extend
+  stev3ui there rather than re-implementing panels, pills or buttons in the app.
+- `stev3ui/` — shared SwiftUI design system used by Sydia and fvcki0S.
 - `docs/` — architecture and roadmap; `docs/screenshots/` for README images.
 
 Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before larger changes.

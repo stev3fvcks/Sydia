@@ -1,6 +1,6 @@
 name: Sydia
 options:
-  bundleIdPrefix: com.stev3fvcks
+  bundleIdPrefix: dev.sydia
   deploymentTarget:
     iOS: "18.0"
   createIntermediateGroups: true
@@ -10,6 +10,8 @@ options:
 packages:
   SydiaCore:
     path: Packages/SydiaCore
+  Stev3UI:
+    path: ../../stev3ui
 
 settings:
   base:
@@ -26,6 +28,7 @@ targets:
           - "Resources/Info.plist"
     dependencies:
       - package: SydiaCore
+      - package: Stev3UI
     info:
       path: Sydia/Resources/Info.plist
       properties:
@@ -37,7 +40,7 @@ targets:
         UIApplicationSupportsIndirectInputEvents: true
         UILaunchScreen: {}
         CFBundleURLTypes:
-          - CFBundleURLName: com.stev3fvcks.sydia
+          - CFBundleURLName: dev.sydia.app
             CFBundleTypeRole: Viewer
             CFBundleURLSchemes:
               - sydia
@@ -54,10 +57,10 @@ targets:
           - UIInterfaceOrientationLandscapeRight
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.stev3fvcks.sydia
+        PRODUCT_BUNDLE_IDENTIFIER: dev.sydia.app
         PRODUCT_NAME: Sydia
-        MARKETING_VERSION: "0.1.0"
-        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "0.2.0"
+        CURRENT_PROJECT_VERSION: "2"
         GENERATE_INFOPLIST_FILE: NO
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

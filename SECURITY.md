@@ -21,7 +21,7 @@ acknowledge reports within 72 hours.
 
 | Area | Guarantee |
 | --- | --- |
-| Transport | Remote repositories must use HTTPS. Plain HTTP is accepted only for loopback hosts (`localhost`, `127.0.0.1`, `::1`) so local development against `sydia-server` works. App Transport Security only relaxes local networking. |
+| Transport | Remote repositories must use HTTPS — including the official repository at `https://repo.sydia.dev/main/`. Plain HTTP is accepted only for loopback hosts (`localhost`, `127.0.0.1`, `::1`) so local development against `sydia-server` works. App Transport Security only relaxes local networking. |
 | Index integrity | When a repository publishes `Release` / `InRelease`, Sydia verifies the downloaded index file's size and the strongest checksum it lists (SHA-256, otherwise SHA-1, otherwise MD5) before parsing. A mismatch rejects the refresh. |
 | Signature verification | **Not yet implemented.** `InRelease` armor is unwrapped and its `Release` payload is used, but the OpenPGP signature is not cryptographically verified. Index integrity currently relies on HTTPS plus `Release` checksums. See the roadmap. |
 | Parsing | All repository data is treated as untrusted input. Parsers are pure Swift value transformers with no dynamic code execution, no HTML rendering of package metadata and bounded work. Depictions open in `SFSafariViewController`; no remote content is rendered inside SwiftUI. |

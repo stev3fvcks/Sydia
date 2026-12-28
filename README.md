@@ -1,31 +1,34 @@
 # Sydia
 
-*Making the jailbreak community AI and modern open-source software development ready.*
+*Making the jailbreak community ready for AI and modern open-source software development.*
 
 [![CI](https://github.com/stev3fvcks/Sydia/actions/workflows/ci.yml/badge.svg)](https://github.com/stev3fvcks/Sydia/actions/workflows/ci.yml)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 ![Platform: iOS 18+](https://img.shields.io/badge/platform-iOS%2018%2B-black.svg)
 ![Swift 6](https://img.shields.io/badge/Swift-6-orange.svg)
 
-Sydia is Cydia, reinvented: a native **SwiftUI package manager for modern iOS**
-with a clean, dependency-free Swift core. It speaks the APT repository protocol
-used by the Cydia / Sileo / Zebra / PurePKG ecosystem — flat and dists
-repositories, `InRelease`/`Release` files, `Packages` indexes, Debian version
-and dependency semantics — and wraps it in a focused, secure and maintainable
-open-source codebase.
+**Sydia is Cydia, reinvented for modern iOS.** A native **SwiftUI package manager** built on
+Swift 6 and a dependency-free Swift core, speaking the APT repository protocol used by the
+Cydia / Sileo / Zebra / PurePKG ecosystem — flat and dists repositories,
+`InRelease`/`Release` files, `Packages` indexes, Debian version and dependency
+semantics — wrapped in a dark, calm interface built on [stev3ui](https://github.com/stev3fvcks/stev3ui).
+
+- **Site:** <https://sydia.dev>
+- **Official repository:** <https://repo.sydia.dev/main/> (`deb [trusted=yes] https://repo.sydia.dev/main/ stable main`)
+- **Bundle identifier:** `dev.sydia.app`
 
 | Sources | Search | Package | Queue |
 | --- | --- | --- | --- |
 | ![Sources](docs/screenshots/01-sources.png) | ![Search results](docs/screenshots/03-search-results.png) | ![Package detail](docs/screenshots/04-package.png) | ![Queue](docs/screenshots/05-queue.png) |
 
-*Screenshots are from Sydia running on iOS 18.6 with the built-in Chariz,
-Havoc, ElleKit and Procursus sources.*
+*Screenshots are from Sydia 0.2 on iOS 18.6 with the built-in Chariz, Havoc,
+ElleKit and Procursus sources plus the official `repo.sydia.dev` source.*
 
-**Changes, end to end.** Publishing a new package version to a local
-`sydia-server` and refreshing in Sydia produces a real update entry in the
-Changes feed:
+**Changes, end to end.** Publishing `dev.sydia.welcome` 1.0.1 to
+`repo.sydia.dev` with `sydia-server-mcp` and refreshing in Sydia produces a
+real update entry in the Changes feed:
 
-<img src="docs/screenshots/06-changes.png" alt="Changes feed showing 1.0.1 to 1.0.2 update" width="280">
+<img src="docs/screenshots/06-changes.png" alt="Changes feed showing dev.sydia.welcome updated from 1.0.0 to 1.0.1 in the Sydia repository" width="280">
 
 ## Highlights
 
@@ -47,11 +50,15 @@ Changes feed:
   search, plan and “install” packages anywhere, including the Simulator. An
   experimental `dpkg` backend is used on jailbroken devices when a `dpkg` binary
   is reachable.
+- **stev3ui design.** Ink-dark monochrome base, flat hairline panels,
+  monospaced micro labels, rounded display type and one indigo → violet brand
+  accent — the same SwiftUI package that powers
+  [fvcki0S](https://github.com/stev3fvcks/fvcki0S).
 - **Search, sections, installed registry, deep links**, repository enable/disable
   and removal, add-source from URL / `sources.list` line / deb822 stanza.
-- **Zero third-party dependencies.** Only Apple frameworks (SwiftUI,
-  Observation, CryptoKit, Compression, SafariServices, zlib).
-- **Swift 6 strict concurrency**, 108 unit tests and a `sydia-probe` CLI for
+- **Only first-party code.** Apple frameworks plus `SydiaCore` and `stev3ui` —
+  no third-party dependencies.
+- **Swift 6 strict concurrency**, 108 core unit tests and a `sydia-probe` CLI for
   checking repository parsing from the terminal.
 
 ## What works where
@@ -70,9 +77,20 @@ HTTPS (plain HTTP is allowed only for loopback development).
 
 ## Getting started
 
+Sydia's app target uses the `stev3ui` Swift package from a sibling checkout two
+levels above the app repo root:
+
+```
+repositories/
+├── stev3ui/            # https://github.com/stev3fvcks/stev3ui
+└── Sydia/
+    └── Sydia/          # this repository (project.yml → ../../stev3ui)
+```
+
 ```sh
-git clone https://github.com/stev3fvcks/Sydia.git
-cd Sydia
+git clone https://github.com/stev3fvcks/stev3ui.git stev3ui
+git clone https://github.com/stev3fvcks/Sydia.git Sydia/Sydia
+cd Sydia/Sydia
 xcodegen generate        # generate Sydia.xcodeproj (XcodeGen required)
 open Sydia.xcodeproj     # select the Sydia scheme and run on an iOS 18+ simulator
 ```
@@ -81,6 +99,7 @@ Command line:
 
 ```sh
 swift test --package-path Packages/SydiaCore   # 108 core tests
+swift test --package-path ../../stev3ui        # stev3ui package tests
 make build                                     # iOS Simulator build
 swift run --package-path Packages/SydiaCore sydia-probe https://repo.chariz.com/
 swift run --package-path Packages/SydiaCore sydia-probe "deb https://apt.procurs.us/ 3000 main"
@@ -118,19 +137,19 @@ Deep links never install, remove or refresh anything on their own.
 ## Architecture
 
 ```
-Sydia (SwiftUI app, iOS 18+)
- ├─ App/        SydiaStore (@MainActor @Observable), AppServices, RootView, SydiaDeepLink
+Sydia (SwiftUI app, iOS 18+, bundle id dev.sydia.app)
+ ├─ App/        SydiaStore (@MainActor @Observable), AppServices, RootView,
+ │              SydiaDeepLink, SydiaTheme (brand accent + screen scaffolding)
  ├─ Features/   Sources · Changes · Installed · Search · PackageDetail · Queue · Settings
- └─ Shared/     PackageIcon, PackageRow, formatting helpers
-        │
-        ▼
-SydiaCore (Swift package, zero dependencies)
- ├─ Model/      ControlStanza · DebianVersion · Dependency · PackageRecord
- │              RepositorySource · ReleaseFile · Platform
- ├─ Index/      PackagesIndex · PackageCatalog · ChangeLog
- ├─ Planning/   InstalledPackages · TransactionPlanner · TransactionPlan
- ├─ Networking/ RepositoryClient · SourceIndexCache · IndexDecompressor · HTTPClient
- └─ Install/    PackageInstaller · SimulatedInstaller · SystemInstaller (dpkg)
+ └─ Shared/     PackageIcon, PackageCard, formatting helpers
+        │                                   │
+        ▼                                   ▼
+SydiaCore (Swift package)          Stev3UI (Swift package, sibling repo)
+ ├─ Model/      ControlStanza ...   ├─ Palette + Stev3Theme + Haptic
+ ├─ Index/      PackagesIndex ...   ├─ Surfaces: Stev3Background, panels, wells
+ ├─ Planning/   TransactionPlanner  ├─ Typography: Font.stev3*, section labels
+ ├─ Networking/ RepositoryClient    ├─ Buttons, pills, tags, progress ring
+ └─ Install/    Simulated/System    └─ Labeled rows, empty states, console
 ```
 
 More detail — refresh pipeline, planner rules, caching and installer boundary —
@@ -139,17 +158,16 @@ is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Planned work is tracked in
 
 ## The Sydia ecosystem
 
-Sydia is the client. The rest of the toolchain lives in sibling repositories
-under the same umbrella and shares the slogan above:
-
 | Repository | What it is |
 | --- | --- |
 | [Sydia](https://github.com/stev3fvcks/Sydia) | This app and `SydiaCore` (SwiftUI, Swift 6) |
-| [sydia-server](https://github.com/stev3fvcks/sydia-server) | Secure Rust APT repository server: publish/delete `.deb` packages, rebuild indexes, hardened HTTP surface, JSON management API |
+| [sydia.dev](https://github.com/stev3fvcks/sydia.dev) | Landing page served on Cloudflare Workers at <https://sydia.dev> |
+| [sydia-server](https://github.com/stev3fvcks/sydia-server) | Secure Rust APT repository server; official instance at <https://repo.sydia.dev/main/> |
 | [sydia-server-mcp](https://github.com/stev3fvcks/sydia-server-mcp) | MCP stdio server that lets AI agents operate `sydia-server` |
 | [sydia-package-mcp](https://github.com/stev3fvcks/sydia-package-mcp) | MCP stdio server for validating, creating, building and inspecting `.deb` packages |
 | [sydia-package-template](https://github.com/stev3fvcks/sydia-package-template) | GitHub template repo for building and releasing Cydia-style packages |
 | [sydia-skills](https://github.com/stev3fvcks/sydia-skills) | Agent Skills for repository operations, package authoring and end-to-end publishing |
+| [stev3ui](https://github.com/stev3fvcks/stev3ui) | Shared SwiftUI design system used by Sydia and fvcki0S |
 
 ## Contributing
 

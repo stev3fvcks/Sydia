@@ -6,6 +6,30 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
+### Changed
+
+- **Overhauled UI on [stev3ui](https://github.com/stev3fvcks/stev3ui) 0.1.0**: forced dark
+  appearance, ink background with a subtle accent haze, flat hairline panels, monospaced
+  micro labels, rounded display type, a brand-gradient primary action and a new open-box
+  app icon echoing Cydia's package box in the indigo → violet brand palette.
+- Rewrote every screen (Sources, Changes, Installed, Search, Browse, Package detail, Queue,
+  Settings, Add Source) as custom card/panel layouts instead of default grouped lists.
+- Queue now shows stat tiles (install / remove / download), issue panels and a live
+  progress ring while a transaction runs.
+- Repository detail screens gained explicit Refresh / Enable / Remove actions.
+- Bundle identifier is now `dev.sydia.app` under the `dev.sydia` prefix; the project's
+  bundle id prefix is `dev.sydia`.
+- App target depends on the shared `stev3ui` Swift package (sibling checkout) and the
+  project version is 0.2.0 (build 2).
+
+### Added
+
+- `Brand` imageset + regenerated `scripts/make-icon.py` (open package box in brand colors).
+- `sydia://` deep links documented in the README; debug-only `-sydia-deeplink` launch
+  argument for screenshot automation.
+
 ## [0.1.0] - 2026-12-29
 
 ### Added
@@ -34,5 +58,6 @@ adheres to [Semantic Versioning](https://semver.org/).
   `sydia://queue?install=…&remove=…`).
 - Simulated package installs on stock iOS and the iOS Simulator.
 
-[Unreleased]: https://github.com/stev3fvcks/Sydia/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/stev3fvcks/Sydia/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/stev3fvcks/Sydia/releases/tag/v0.2.0
 [0.1.0]: https://github.com/stev3fvcks/Sydia/releases/tag/v0.1.0

@@ -1,4 +1,5 @@
 import SwiftUI
+import Stev3UI
 import SydiaCore
 
 /// Feed of packages added, updated or removed by repositories after Sydia has
@@ -24,6 +25,12 @@ struct ChangesView: View {
         }
     }
 
+    private var subtitle: String {
+        store.changeLog.isEmpty
+            ? "Repository activity"
+            : "\(store.changeLog.count) \(store.changeLog.count == 1 ? "change" : "changes") · latest first"
+    }
+
     private func dayTitle(_ id: String) -> String {
         guard let interval = TimeInterval(id) else { return "" }
         let date = Date(timeIntervalSince1970: interval)
@@ -34,47 +41,52 @@ struct ChangesView: View {
     }
 
     var body: some View {
-        Group {
+        SydiaScreen {
+            SydiaRootHeader(title: "Changes", subtitle: subtitle) {
+                if !store.changeLog.isEmpty {
+                    HeaderTextButton(title: "Clear", tint: Palette.steel, isDestructive: true) {
+                        Haptic.tap()
+                        store.clearChangeLog()
+                    }
+                }
+            }
+
             if store.changeLog.isEmpty {
-                ContentUnavailableView(
-                    "No Changes Yet",
+                Stev3EmptyState(
                     systemImage: "clock.arrow.circlepath",
-                    description: Text("After a repository has been refreshed once, new, updated and removed packages are listed here on later refreshes.")
+                    title: "No Changes Yet",
+                    message: "After a repository has been refreshed once, new, updated and removed packages are listed here on later refreshes."
                 )
+                .padding(.top, 6)
             } else {
-                List {
-                    ForEach(groups) { group in
-                        Section(dayTitle(group.id)) {
-                            ForEach(group.entries) { entry in
-                                ChangeRow(entry: entry)
-                            }
+                ForEach(groups) { group in
+                    VStack(alignment: .leading, spacing: 10) {
+                        SectionHeading(dayTitle(group.id), trailing: "\(group.entries.count)")
+                        ForEach(group.entries) { entry in
+                            ChangeCard(entry: entry)
                         }
                     }
                 }
             }
         }
-        .navigationTitle("Changes")
-        .toolbar {
-            if !store.changeLog.isEmpty {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Clear", role: .destructive) {
-                        store.clearChangeLog()
-                    }
-                }
-            }
-        }
+        .toolbar(.hidden, for: .navigationBar)
     }
 }
 
-struct ChangeRow: View {
+struct ChangeCard: View {
     @Environment(SydiaStore.self) private var store
     let entry: ChangeLogEntry
 
+    private var isNavigable: Bool {
+        entry.kind != .removed && store.record(named: entry.packageName) != nil
+    }
+
     var body: some View {
-        if store.record(named: entry.packageName) != nil && entry.kind != .removed {
+        if isNavigable {
             NavigationLink(value: AppRoute.package(name: entry.packageName)) {
                 content
             }
+            .buttonStyle(.plain)
         } else {
             content
         }
@@ -82,29 +94,34 @@ struct ChangeRow: View {
 
     private var content: some View {
         HStack(alignment: .top, spacing: 10) {
-            Text(badgeTitle)
-                .font(.caption2.weight(.bold))
-                .textCase(.uppercase)
-                .padding(.horizontal, 7)
-                .padding(.vertical, 3)
-                .background(badgeColor.opacity(0.16), in: Capsule())
-                .foregroundStyle(badgeColor)
-            VStack(alignment: .leading, spacing: 2) {
+            Stev3Tag(badgeTitle, color: badgeColor)
+                .padding(.top, 1)
+            VStack(alignment: .leading, spacing: 3) {
                 Text(entry.packageName)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.system(size: 12.5, weight: .bold, design: .monospaced))
+                    .foregroundStyle(Palette.white)
                     .lineLimit(1)
+                    .truncationMode(.middle)
                 Text(versionLine)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(.system(size: 13, weight: .medium, design: .rounded))
+                    .foregroundStyle(Palette.silver)
                     .lineLimit(1)
-                Text(entry.sourceName)
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
+                Text(entry.sourceName.uppercased())
+                    .font(.system(size: 9.5, weight: .semibold, design: .monospaced))
+                    .tracking(0.7)
+                    .foregroundStyle(Palette.smoke)
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
+            if isNavigable {
+                Stev3Chevron()
+                    .padding(.top, 3)
+            }
         }
-        .padding(.vertical, 2)
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .stev3Panel(cornerRadius: 15)
+        .contentShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
     }
 
     private var badgeTitle: String {
@@ -117,9 +134,9 @@ struct ChangeRow: View {
 
     private var badgeColor: Color {
         switch entry.kind {
-        case .added: return .green
-        case .updated: return .blue
-        case .removed: return .red
+        case .added: return Palette.success
+        case .updated: return SydiaBrand.accent
+        case .removed: return Palette.danger
         }
     }
 

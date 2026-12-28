@@ -26,6 +26,8 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+      - name: Check out the shared stev3ui package (sibling path ../../stev3ui)
+        run: git clone --depth 1 https://github.com/stev3fvcks/stev3ui.git ../../stev3ui
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate Xcode project
