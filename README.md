@@ -165,6 +165,33 @@ only iOS 12-safe UIKit APIs and is compiled in Swift 5 language mode; the
 sandbox/keychain requires a signed build (`xcodebuild` simulator default signing
 or a device team), while `CODE_SIGNING_ALLOWED=NO` builds are compile/CI checks.
 
+### Host-installed legacy payload (iPhone 5s / checkm8 / rootful iOS 12)
+
+On an iPhone 5s (`iPhone6,1`/`iPhone6,2`, A7, iOS 12.0–12.5.7) the jailbreak and
+installation are done from the **host** (`fvcki0S` host CLI/GUI, like checkra1n
+installs Cydia) — the modern on-device app cannot run on iOS 12. The host
+installs `SydiaLegacy` into `Applications` from its ramdisk/bootstrap stage. Build
+the rootful payload for that flow:
+
+```sh
+# after building SydiaLegacy Release for generic iOS device (see above):
+python3 scripts/package-legacy-deb.py \
+  build/LegacyRelease/Build/Products/Release-iphoneos/SydiaLegacy.app \
+  build/payload/dev.sydia.app.legacy_0.1.0_iphoneos-arm.deb 0.1.0
+# Package: dev.sydia.app.legacy · Architecture: iphoneos-arm · Depends: firmware (>= 12.0)
+# installs /Applications/SydiaLegacy.app · postinst runs /usr/bin/uicache -a
+# (use --rootless for Procursus /var/jb on iOS 15+; that uses iphoneos-arm64)
+```
+
+`fvcki0S` host chain work for iPhone 5s (DFU → checkm8 → PongoOS → ramdisk →
+bootstrap → SydiaLegacy install) is tracked on the `fvcki0S` board (T40) and is
+not part of this repository. See `fvcki0S/docs/DEVICE_MATRIX.md` and
+`docs/research/IPHONE5S_CHECKM8_PROTOCOL.md`.
+
+> Note: if the host installs an unsigned `.app` into `/Applications` on a
+> jailbroken device, re-sign it (ad-hoc / `ldid`) so the Keychain is accessible
+> for Store accounts.
+
 Command line:
 
 ```sh

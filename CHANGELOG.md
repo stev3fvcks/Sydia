@@ -40,6 +40,15 @@ adheres to [Semantic Versioning](https://semver.org/).
 - CI gains a `Legacy iOS 12 build` job (Simulator + device builds and `minos 12.0`
   check). Legacy screenshots `docs/screenshots/09-legacy-sources.png` and
   `10-legacy-store.png`.
+- **Host-installed legacy payload for iPhone 5s/rootful iOS 12**:
+  `scripts/package-legacy-deb.py` packages a built `SydiaLegacy.app` as a
+  reproducible rootful `iphoneos-arm` deb (`/Applications/SydiaLegacy.app`,
+  `Depends: firmware (>= 12.0)`, postinst runs `/usr/bin/uicache -a`), or
+  `--rootless` for Procursus `/var/jb` (`iphoneos-arm64`). Verified payload:
+  `dev.sydia.app.legacy_0.1.0_iphoneos-arm.deb` 12,787,200 bytes (sha256
+  `305d0262b10a55970b29ac606181455282a65b8f193b94fa05daa1a6bb32f551`).
+  Handoff posted to the fvcki0S board (T40); the host checkm8 A7 chain itself
+  lives in fvcki0S and is still pending there.
 
 ### Changed
 
