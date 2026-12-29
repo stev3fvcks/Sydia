@@ -4,7 +4,7 @@ import PackageDescription
 let package = Package(
     name: "SydiaCore",
     platforms: [
-        .iOS(.v18),
+        .iOS(.v12),
         .macOS(.v15),
     ],
     products: [

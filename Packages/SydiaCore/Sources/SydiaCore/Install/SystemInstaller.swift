@@ -11,7 +11,8 @@ public enum CommandRunner {
     }
 
     /// Runs `executable` with `arguments` via `posix_spawn` (available on iOS,
-    /// unlike `Process`) and waits for it to exit.
+    /// unlike `Process`) and waits for it to exit. Blocking: call off the main
+    /// thread.
     public static func run(executable: String, arguments: [String]) throws -> Output {
         let logURL = FileManager.default.temporaryDirectory
             .appendingPathComponent("sydia-command-\(UUID().uuidString).log")
@@ -80,37 +81,73 @@ public struct SystemInstaller: PackageInstaller {
         return nil
     }
 
+    // MARK: - Callback API (iOS 12+)
+
     public func execute(
         _ plan: TransactionPlan,
         installed: InstalledPackages,
-        progress: @escaping @Sendable (InstallerEvent) async -> Void
-    ) async throws -> InstalledPackages {
+        progress: @escaping @Sendable (InstallerEvent) -> Void,
+        completion: @escaping @Sendable (Result<InstalledPackages, Error>) -> Void
+    ) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            completion(Result {
+                try executeSync(plan, installed: installed, progress: progress)
+            })
+        }
+    }
+
+    public func installLocalArchive(
+        _ record: PackageRecord,
+        archiveURL: URL,
+        installed: InstalledPackages,
+        progress: @escaping @Sendable (InstallerEvent) -> Void,
+        completion: @escaping @Sendable (Result<InstalledPackages, Error>) -> Void
+    ) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            completion(Result {
+                try installLocalArchiveSync(
+                    record,
+                    archiveURL: archiveURL,
+                    installed: installed,
+                    progress: progress
+                )
+            })
+        }
+    }
+
+    // MARK: - Synchronous API (legacy callers; run off the main thread)
+
+    public func executeSync(
+        _ plan: TransactionPlan,
+        installed: InstalledPackages,
+        progress: @Sendable (InstallerEvent) -> Void = { _ in }
+    ) throws -> InstalledPackages {
         var state = installed
         let now = Date()
 
         for operation in plan.operations {
             switch operation.action {
             case .remove:
-                await progress(.willRemove(name: operation.package.name))
+                progress(.willRemove(name: operation.package.name))
                 let output = try CommandRunner.run(executable: dpkgPath, arguments: ["--remove", operation.package.name])
                 guard output.succeeded else {
                     throw RepositoryError.commandFailed(output.output.isEmpty ? "dpkg --remove failed" : output.output)
                 }
                 state.remove(name: operation.package.name)
-                await progress(.finished(name: operation.package.name))
+                progress(.finished(name: operation.package.name))
             case .install, .upgrade, .downgrade, .reinstall:
                 let record = operation.package
-                await progress(.willDownload(name: record.name, bytes: record.downloadSize))
-                let archiveURL = try await download(record)
+                progress(.willDownload(name: record.name, bytes: record.downloadSize))
+                let archiveURL = try download(record)
                 defer { try? FileManager.default.removeItem(at: archiveURL) }
 
-                await progress(.willInstall(name: record.name, version: record.versionString))
+                progress(.willInstall(name: record.name, version: record.versionString))
                 let output = try CommandRunner.run(executable: dpkgPath, arguments: ["--install", archiveURL.path])
                 guard output.succeeded else {
                     throw RepositoryError.commandFailed(output.output.isEmpty ? "dpkg --install failed" : output.output)
                 }
                 state.install(record, at: now)
-                await progress(.finished(name: record.name))
+                progress(.finished(name: record.name))
             }
         }
         return state
@@ -119,28 +156,28 @@ public struct SystemInstaller: PackageInstaller {
     /// Install a caller-provided `.deb` archive with `dpkg` (paid packages are
     /// downloaded with the store's licensed endpoint and verified by the caller
     /// before reaching this method).
-    public func installLocalArchive(
+    public func installLocalArchiveSync(
         _ record: PackageRecord,
         archiveURL: URL,
         installed: InstalledPackages,
-        progress: @escaping @Sendable (InstallerEvent) async -> Void
-    ) async throws -> InstalledPackages {
+        progress: @Sendable (InstallerEvent) -> Void = { _ in }
+    ) throws -> InstalledPackages {
         var state = installed
-        await progress(.willInstall(name: record.name, version: record.versionString))
+        progress(.willInstall(name: record.name, version: record.versionString))
         let output = try CommandRunner.run(executable: dpkgPath, arguments: ["--install", archiveURL.path])
         guard output.succeeded else {
             throw RepositoryError.commandFailed(output.output.isEmpty ? "dpkg --install failed" : output.output)
         }
         state.install(record, at: Date())
-        await progress(.finished(name: record.name))
+        progress(.finished(name: record.name))
         return state
     }
 
-    private func download(_ record: PackageRecord) async throws -> URL {
+    private func download(_ record: PackageRecord) throws -> URL {
         guard let url = record.downloadURL else {
             throw RepositoryError.invalidURL(record.filename ?? record.name)
         }
-        let response = try await http.get(url, headers: [:])
+        let response = try http.getSync(url, headers: [:])
         guard response.statusCode == 200 else {
             throw RepositoryError.httpStatus(response.statusCode, url: url.absoluteString)
         }

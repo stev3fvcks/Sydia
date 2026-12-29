@@ -5,7 +5,15 @@ import XCTest
 private struct MockHTTPClient: HTTPClient {
     var routes: [String: HTTPResponse]
 
-    func get(_ url: URL, headers: [String: String]) async throws -> HTTPResponse {
+    func get(
+        _ url: URL,
+        headers: [String: String],
+        completion: @escaping @Sendable (Result<HTTPResponse, Error>) -> Void
+    ) {
+        completion(.success(response(for: url, headers: headers)))
+    }
+
+    private func response(for url: URL, headers: [String: String]) -> HTTPResponse {
         guard let response = routes[url.absoluteString] else {
             return HTTPResponse(statusCode: 404, body: Data("not found".utf8), url: url)
         }

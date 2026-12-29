@@ -12,37 +12,39 @@ public struct SimulatedInstaller: PackageInstaller {
     public func execute(
         _ plan: TransactionPlan,
         installed: InstalledPackages,
-        progress: @escaping @Sendable (InstallerEvent) async -> Void
-    ) async throws -> InstalledPackages {
+        progress: @escaping @Sendable (InstallerEvent) -> Void,
+        completion: @escaping @Sendable (Result<InstalledPackages, Error>) -> Void
+    ) {
         var state = installed
         let now = Date()
         for operation in plan.operations {
             switch operation.action {
             case .remove:
-                await progress(.willRemove(name: operation.package.name))
+                progress(.willRemove(name: operation.package.name))
                 state.remove(name: operation.package.name)
-                await progress(.finished(name: operation.package.name))
+                progress(.finished(name: operation.package.name))
             case .install, .upgrade, .downgrade, .reinstall:
-                await progress(.willDownload(name: operation.package.name, bytes: operation.package.downloadSize))
-                await progress(.willInstall(name: operation.package.name, version: operation.package.versionString))
+                progress(.willDownload(name: operation.package.name, bytes: operation.package.downloadSize))
+                progress(.willInstall(name: operation.package.name, version: operation.package.versionString))
                 state.install(operation.package, at: now)
-                await progress(.finished(name: operation.package.name))
+                progress(.finished(name: operation.package.name))
             }
         }
-        return state
+        completion(.success(state))
     }
 
     public func installLocalArchive(
         _ record: PackageRecord,
         archiveURL: URL,
         installed: InstalledPackages,
-        progress: @escaping @Sendable (InstallerEvent) async -> Void
-    ) async throws -> InstalledPackages {
+        progress: @escaping @Sendable (InstallerEvent) -> Void,
+        completion: @escaping @Sendable (Result<InstalledPackages, Error>) -> Void
+    ) {
         var state = installed
-        await progress(.willDownload(name: record.name, bytes: record.downloadSize))
-        await progress(.willInstall(name: record.name, version: record.versionString))
+        progress(.willDownload(name: record.name, bytes: record.downloadSize))
+        progress(.willInstall(name: record.name, version: record.versionString))
         state.install(record, at: Date())
-        await progress(.finished(name: record.name))
-        return state
+        progress(.finished(name: record.name))
+        completion(.success(state))
     }
 }

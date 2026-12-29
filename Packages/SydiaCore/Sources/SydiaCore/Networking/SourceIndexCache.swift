@@ -5,7 +5,7 @@ import Foundation
 /// One JSON file per source ID holds the parsed package records, the `Release`
 /// metadata, the ETag of the last `Release` response and the snapshot used to
 /// compute change sets on the next refresh.
-public actor SourceIndexCache {
+public final class SourceIndexCache: @unchecked Sendable {
     public struct CachedSource: Sendable, Codable {
         public var sourceID: UUID
         public var release: ReleaseFile?
@@ -35,6 +35,7 @@ public actor SourceIndexCache {
     }
 
     private let directory: URL
+    private let lock = NSLock()
 
     public init(directory: URL) {
         self.directory = directory
@@ -48,21 +49,29 @@ public actor SourceIndexCache {
     }
 
     public func load(sourceID: UUID) -> CachedSource? {
+        lock.lock()
+        defer { lock.unlock() }
         guard let data = try? Data(contentsOf: fileURL(for: sourceID)) else { return nil }
         return try? JSONDecoder().decode(CachedSource.self, from: data)
     }
 
-    public func save(_ source: CachedSource) {
+    public func save(_ cached: CachedSource) {
+        lock.lock()
+        defer { lock.unlock() }
         let encoder = JSONEncoder()
-        guard let data = try? encoder.encode(source) else { return }
-        try? data.write(to: fileURL(for: source.sourceID), options: .atomic)
+        guard let data = try? encoder.encode(cached) else { return }
+        try? data.write(to: fileURL(for: cached.sourceID), options: .atomic)
     }
 
     public func remove(sourceID: UUID) {
+        lock.lock()
+        defer { lock.unlock() }
         try? FileManager.default.removeItem(at: fileURL(for: sourceID))
     }
 
     public func loadAll() -> [CachedSource] {
+        lock.lock()
+        defer { lock.unlock() }
         guard let urls = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) else {
             return []
         }
@@ -73,6 +82,8 @@ public actor SourceIndexCache {
     }
 
     public func totalBytes() -> Int {
+        lock.lock()
+        defer { lock.unlock() }
         guard let urls = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.fileSizeKey]) else {
             return 0
         }

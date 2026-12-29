@@ -50,6 +50,12 @@ The Sydia app integrates the store and push services through `sydia-sdk`:
   recovery key only on request.
 - Push uses outbound long-polling over HTTPS (no inbound device connections,
   no APNs) while the app is open; the push token is stored in the Keychain.
+- The iOS 12+ `SydiaLegacy` target uses the same Keychain-backed credentials and
+  server APIs via `sydia-sdk`; its Keychain access requires a normally signed
+  app (unsigned CI builds can compile but not persist Keychain items). Offline
+  Ed25519 receipt verification is not available on iOS 12 (CryptoKit requires
+  iOS 13); the legacy client relies on the authenticated online entitlement
+  response and verifies download size + SHA-256 before installing.
 
 ## Out of scope / known limitations
 

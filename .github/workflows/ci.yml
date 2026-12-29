@@ -40,3 +40,33 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build/DerivedData \
             build CODE_SIGNING_ALLOWED=NO
+
+  legacy:
+    name: Legacy iOS 12 build
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out sibling packages
+        run: |
+          git clone --depth 1 https://github.com/stev3fvcks/stev3ui.git ../../stev3ui
+          git clone --depth 1 https://github.com/stev3fvcks/sydia-sdk.git ../sydia-sdk
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        run: xcodegen generate
+      - name: Build legacy app for iOS Simulator (deployment target iOS 12)
+        run: |
+          xcodebuild -project Sydia.xcodeproj -scheme SydiaLegacy \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/LegacySimulator \
+            build CODE_SIGNING_ALLOWED=NO
+      - name: Build legacy app for iOS device (deployment target iOS 12)
+        run: |
+          xcodebuild -project Sydia.xcodeproj -scheme SydiaLegacy \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/LegacyDevice \
+            build CODE_SIGNING_ALLOWED=NO
+      - name: Verify minimum OS is iOS 12.0
+        run: |
+          otool -l build/LegacyDevice/Build/Products/Debug-iphoneos/SydiaLegacy.app/SydiaLegacy \
+            | grep -A3 LC_BUILD_VERSION

@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 import SydiaCore
 
@@ -67,3 +68,4 @@ struct SydiaProbe {
         }
     }
 }
+#endif

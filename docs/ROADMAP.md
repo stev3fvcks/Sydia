@@ -58,11 +58,15 @@ Shipped in Sydia 0.3 / sydia-server 0.4 / sydia-sdk 0.2:
 
 Still open:
 
-- **Legacy iOS app port**: the SDK core targets iOS 12 and compiles for iOS
-  device, but the Sydia app itself still requires iOS 18 (SwiftUI + Observation
-  + SydiaCore iOS 18). A UIKit/ObjC compatibility shell for old jailbroken
-  devices is the next major porting project; it can reuse sydia-sdk and
-  sydia-server unchanged.
+- **Legacy iOS 12+ app**: shipped as the `SydiaLegacy` UIKit target (iOS 12.0
+  minimum; the lowest deployment target Xcode 26 accepts). It shares `SydiaCore`
+  (now iOS 12+) and `sydia-sdk` and covers sources, packages, queue/install,
+  store purchase/download/install, account recovery/devices and push. The
+  modern SwiftUI app remains iOS 18+.
+- **Legacy polish**: the legacy client verifies receipts online only (offline
+  Ed25519 needs CryptoKit/iOS 13); 32-bit iOS 10 devices cannot be targeted by
+  the current Xcode toolchain; legacy screens are English-only and do not yet
+  have automated UI tests.
 - **Background push on stock iOS**: the in-house push client long-polls while
   Sydia is open. Reliable delivery while suspended/terminated needs either a
   jailbroken background daemon or an iOS background execution strategy; APNs is

@@ -4,6 +4,50 @@ All notable changes to Sydia are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **SydiaLegacy app target (iOS 12.0 minimum, UIKit)**:
+  - New `SydiaLegacy` scheme/app (`dev.sydia.app.legacy`, "Sydia Legacy") written
+    in programmatic UIKit with no SwiftUI, Observation or stev3ui dependency.
+  - Sources (official Sydia + Chariz/Havoc/ElleKit/Procursus defaults, add via
+    URL or APT line, enable/disable, delete, pull-to-refresh, cache size),
+    package browser with search and Changes feed, detailed package pages,
+    dependency/conflict-queued transactions with simulated or `dpkg` backend,
+    Store (paid catalog, Buy via Stripe Checkout/SFSafariViewController or
+    simulated payments, Restore Purchases, licensed download + SHA-256 check +
+    install), Store Account (account ID, reveal/copy recovery key, recover
+    account, bound devices + revoke), and Settings including in-house push
+    notifications (topic `dev.sydia.welcome`, long-poll while active, local
+    notifications). `sydia://source?...` links add repositories.
+  - Legacy verification: built for generic iOS Simulator and generic iOS device
+    with `LC_BUILD_VERSION minos 12.0`; live-tested against a local 0.4 store
+    (account → device → order → simulated pay → entitlement → download → install).
+    Unsigned `CODE_SIGNING_ALLOWED=NO` builds are compile/CI checks only; signed
+    builds get normal Keychain access.
+- **`SydiaCore` lowered to iOS 12+**:
+  - Removed Swift concurrency and CryptoKit from the required API surface.
+    `HTTPClient` is callback based with a synchronous `getSync` bridge and an
+    iOS 13+ async extension; `RepositoryClient` gains `refreshSync` plus sync
+    cache helpers and CommonCrypto SHA-256/SHA-1/MD5 verification (CryptoKit
+    needs iOS 13); `SourceIndexCache` is a lock-protected class instead of an
+    actor; `PackageInstaller` requirements are callback based with iOS 13+
+    async wrappers preserving event order; `SystemInstaller` adds
+    `executeSync`/`installLocalArchiveSync`. Modern API/tests are unchanged.
+  - `SydiaCore` now builds for generic iOS device with deployment target 12.0;
+    109 core tests still pass on macOS.
+- CI gains a `Legacy iOS 12 build` job (Simulator + device builds and `minos 12.0`
+  check). Legacy screenshots `docs/screenshots/09-legacy-sources.png` and
+  `10-legacy-store.png`.
+
+### Changed
+
+- `Sydia.xcodeproj` project generated with the new `SydiaLegacy` target; legacy
+  Info.plist, launch storyboard and app icon assets added.
+- Modern `Sydia` target remains iOS 18+ SwiftUI/stev3ui; legacy is a separate
+  target sharing `SydiaCore`, `sydia-sdk` and `sydia-server`.
+
 ## [0.3.0] - 2026-12-29
 
 ### Added

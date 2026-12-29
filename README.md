@@ -4,14 +4,22 @@
 
 [![CI](https://github.com/stev3fvcks/Sydia/actions/workflows/ci.yml/badge.svg)](https://github.com/stev3fvcks/Sydia/actions/workflows/ci.yml)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
-![Platform: iOS 18+](https://img.shields.io/badge/platform-iOS%2018%2B-black.svg)
+![Platform: iOS 12+ legacy](https://img.shields.io/badge/platform-iOS%2012%2B%20legacy-black.svg)
+![Modern app: iOS 18+](https://img.shields.io/badge/modern%20app-iOS%2018%2B%20SwiftUI-black.svg)
 ![Swift 6](https://img.shields.io/badge/Swift-6-orange.svg)
 
-**Sydia is Cydia, reinvented for modern iOS.** A native **SwiftUI package manager** built on
-Swift 6 and a dependency-free Swift core, speaking the APT repository protocol used by the
-Cydia / Sileo / Zebra / PurePKG ecosystem — flat and dists repositories,
-`InRelease`/`Release` files, `Packages` indexes, Debian version and dependency
+**Sydia is Cydia, reinvented for modern iOS — with a real legacy client for old iOS.** A native
+**SwiftUI package manager** built on Swift 6 and a dependency-free Swift core, speaking the APT
+repository protocol used by the Cydia / Sileo / Zebra / PurePKG ecosystem — flat and dists
+repositories, `InRelease`/`Release` files, `Packages` indexes, Debian version and dependency
 semantics — wrapped in a dark, calm interface built on [stev3ui](https://github.com/stev3fvcks/stev3ui).
+
+Two app targets share the same core, SDK and server:
+
+| Target | UI | Minimum | Scheme |
+| --- | --- | --- | --- |
+| **Sydia** (modern) | SwiftUI + stev3ui | iOS 18.0 | `Sydia` |
+| **SydiaLegacy** | UIKit (no SwiftUI, no stev3ui) | **iOS 12.0** — the lowest deployment target accepted by the current Xcode 26 toolchain | `SydiaLegacy` |
 
 - **Site:** <https://sydia.dev>
 - **Official repository:** <https://repo.sydia.dev/> — GPG-signed, archive keyring at <https://repo.sydia.dev/sydia-archive-keyring.gpg>. In Sydia: **Sources → +** and paste `https://repo.sydia.dev` (suite `stable`, component `main`), or tap **Add to Sydia** on <https://repo.sydia.dev/> / <https://sydia.dev>.
@@ -31,10 +39,14 @@ deb [signed-by=/etc/apt/keyrings/sydia.gpg] https://repo.sydia.dev/ stable main
 | --- | --- |
 | ![Store](docs/screenshots/07-store.png) | ![Owned paid product with verified receipt](docs/screenshots/08-store-product.png) |
 
-*Screenshots are from Sydia 0.2/0.3 on iOS 18.6 with the built-in Chariz, Havoc,
-ElleKit and Procursus sources plus the official `repo.sydia.dev` source. The
-Store screenshots were captured against a local Sydia store with simulated test
-payments and a paid template package ($4.99).*
+| Legacy iOS 12 sources | Legacy iOS 12 store (owned + installed) |
+| --- | --- |
+| ![Legacy sources](docs/screenshots/09-legacy-sources.png) | ![Legacy store product](docs/screenshots/10-legacy-store.png) |
+
+*Screenshots are from Sydia 0.2/0.3 and SydiaLegacy 0.1 on iOS 18.6 simulators
+(the legacy target builds with `minos 12.0`). The Store screenshots were
+captured against a local Sydia store with simulated test payments and a paid
+template package ($4.99).*
 
 **Changes, end to end.** Publishing `dev.sydia.welcome` 1.0.1 to
 `repo.sydia.dev` with `sydia-server-mcp` and refreshing in Sydia produces a
@@ -47,6 +59,13 @@ real update entry in the Changes feed:
 - **Real repositories, no mocks.** Sydia (official `repo.sydia.dev`), Chariz,
   Havoc, ElleKit and Procursus work out of the box (flat and dists layouts,
   gzip/xz/plain indexes, ETag caching).
+- **Legacy iOS 12+ client.** `SydiaLegacy` is a UIKit app target (programmatic
+  UIKit, no SwiftUI/Observation/stev3ui) that compiles with
+  `IPHONEOS_DEPLOYMENT_TARGET=12.0` and runs on iOS 12–18+: sources
+  add/remove/refresh, 2,000+ package browsing/search, detailed package pages,
+  dependency/conflict-queued install/remove/upgrade, licensed paid downloads,
+  Store account with recovery key + bound devices, and in-house push
+  notifications. `SydiaCore` and `sydia-sdk` both build for iOS 12.
 - **Paid packages & in-app purchases without StoreKit.** A **Store** tab lists
   server-priced paid packages from enabled Sydia repositories, handles anonymous
   accounts with a Keychain-stored recovery key, starts Stripe Checkout (or
@@ -94,6 +113,7 @@ real update entry in the Changes feed:
 | Browse/search real repositories, Changes feed | Yes | Yes |
 | Dependency + conflict planning, Queue | Yes | Yes |
 | Install / remove / upgrade | Simulation (Sydia's own registry only) | Experimental via `dpkg` backend |
+| Legacy app (`SydiaLegacy`) | Yes — iOS 12+ UIKit target | Same (paid installs run `dpkg --install`) |
 | OpenPGP signature verification | Not yet — integrity via HTTPS + `Release` checksums | Same |
 | Store purchases, licensed downloads, restore and recovery key (via [sydia-sdk](https://github.com/stev3fvcks/sydia-sdk)) | Yes — purchase, receipt verification, licensed download/install (simulation) and restore | Same (paid installs run `dpkg --install`) |
 | Push notifications (in-house, no APNs) | Yes while Sydia is open (local notifications from long-poll) | Same |
@@ -122,8 +142,28 @@ git clone https://github.com/stev3fvcks/sydia-sdk.git Sydia/sydia-sdk
 git clone https://github.com/stev3fvcks/Sydia.git Sydia/Sydia
 cd Sydia/Sydia
 xcodegen generate        # generate Sydia.xcodeproj (XcodeGen required)
-open Sydia.xcodeproj     # select the Sydia scheme and run on an iOS 18+ simulator
+open Sydia.xcodeproj     # select the Sydia (iOS 18+) or SydiaLegacy (iOS 12+) scheme
 ```
+
+Legacy build from the command line (both compile the iOS 12 deployment target):
+
+```sh
+xcodebuild -project Sydia.xcodeproj -scheme SydiaLegacy \
+  -destination 'generic/platform=iOS Simulator' \
+  -derivedDataPath build/LegacySimulator build CODE_SIGNING_ALLOWED=NO
+xcodebuild -project Sydia.xcodeproj -scheme SydiaLegacy \
+  -destination 'generic/platform=iOS' \
+  -derivedDataPath build/LegacyDevice build CODE_SIGNING_ALLOWED=NO
+otool -l build/LegacyDevice/Build/Products/Debug-iphoneos/SydiaLegacy.app/SydiaLegacy | grep -A3 LC_BUILD_VERSION
+# minos 12.0
+```
+
+The lowest deployment target Xcode 26 accepts is **iOS 12.0** (`ValidDeploymentTargets`
+in `SDKSettings.json` starts at 12.0 and the only arm64 slices are built; 32-bit
+iOS 10 devices cannot be targeted by the current toolchain). The legacy UI uses
+only iOS 12-safe UIKit APIs and is compiled in Swift 5 language mode; the
+sandbox/keychain requires a signed build (`xcodebuild` simulator default signing
+or a device team), while `CODE_SIGNING_ALLOWED=NO` builds are compile/CI checks.
 
 Command line:
 
@@ -135,8 +175,11 @@ swift run --package-path Packages/SydiaCore sydia-probe https://repo.chariz.com/
 swift run --package-path Packages/SydiaCore sydia-probe "deb https://apt.procurs.us/ 3000 main"
 ```
 
-`SydiaCore` is a plain Swift package (`iOS 18+`, `macOS 15+`) and can be used
-from scripts, tests or other apps:
+`SydiaCore` is a plain Swift package with an **iOS 12+** deployment target
+(macOS tests use 15+) and can be used from scripts, tests or other apps. Legacy
+callers use the synchronous/callback APIs (`refreshSync`, `HTTPClient.get`,
+`PackageInstaller.execute(progress:completion:)`); modern callers can use the
+`async` wrappers (`refresh`, `loadCached`, installer `execute`):
 
 ```swift
 import SydiaCore
